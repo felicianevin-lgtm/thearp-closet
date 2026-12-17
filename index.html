@@ -84,7 +84,7 @@ a{color:var(--acc2)}
     <button data-v="right">Right side</button>
     <span class="sp"></span>
     <button id="addnote" aria-pressed="false">Add note</button>
-    <button id="labels" aria-pressed="true">Labels</button>
+    <button id="labels">Hide labels</button>
     <button id="open" class="acc" aria-pressed="false"><span class="long">Open drawers, mirror &amp; rods</span><span class="short">Open it up</span></button>
   </div>
 </div>
@@ -374,7 +374,7 @@ function go(name,instant){
 }
 let cur='overview';
 document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>{cur=b.dataset.v;go(cur);}));
-$('labels').addEventListener('click',e=>{showLabels=!showLabels;e.currentTarget.setAttribute('aria-pressed',showLabels);labels.forEach(s=>s.visible=showLabels);});
+$('labels').addEventListener('click',e=>{showLabels=!showLabels;e.currentTarget.textContent=showLabels?'Hide labels':'Show labels';labels.forEach(s=>s.visible=showLabels);});
 $('open').addEventListener('click',e=>{openT=openT?0:1;e.currentTarget.setAttribute('aria-pressed',!!openT);const b=e.currentTarget;b.querySelector('.long').textContent=openT?'Close it all back up':'Open drawers, mirror & rods';b.querySelector('.short').textContent=openT?'Close it up':'Open it up';});
 
 const fi=n=>`${Math.floor(n/12)} ft${n%12?' '+n%12+' in':''}`;
