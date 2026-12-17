@@ -64,6 +64,14 @@ a{color:var(--acc2)}
 #sheet textarea{min-height:110px;resize:vertical}
 #sheet .row{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
 @media(max-width:600px){#sheet{align-items:flex-end;padding:0}#sheet form{border-radius:16px 16px 0 0;width:100%}}
+
+#stage.full{position:fixed;inset:0;z-index:9999;width:100vw;height:100vh;height:100dvh;min-height:0;border-radius:0;outline:none}
+body.noscroll{overflow:hidden}
+#stage.full .zoom button{width:58px;height:58px;font-size:30px}
+#stage.full .bar button{font-size:17px;min-height:50px}
+#stage.full .top{font-size:15px}
+#fs{font-size:15px !important;font-weight:700;width:auto !important;padding:0 12px !important;height:44px}
+#stage.full #fs{height:58px;font-size:17px !important}
 </style>
 </head>
 <body>
@@ -76,7 +84,7 @@ a{color:var(--acc2)}
   <div id="view"></div>
   <div id="load">Loading the 3D model…</div>
   <div class="top" id="hint">Drag to spin · scroll to zoom</div>
-  <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
+  <div class="zoom"><button id="fs" aria-label="Full screen">⛶ Full</button><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
   <div class="bar">
     <button data-v="overview" aria-pressed="true">Overview</button>
     <button data-v="back">Back wall</button>
@@ -527,6 +535,28 @@ for(const id of['w','d','h']) $(id).addEventListener('input',()=>{readDims();cle
 
 function size(){const r=view.getBoundingClientRect();renderer.setSize(r.width,r.height,false);cam.aspect=r.width/Math.max(1,r.height);cam.updateProjectionMatrix();}
 const ro=new ResizeObserver(size);ro.observe(view);
+// ---- full screen: fills the whole phone/computer screen; real fullscreen where the browser allows it ----
+(function(){
+  const st=document.getElementById('stage'),b=document.getElementById('fs');
+  function setFull(on){
+    st.classList.toggle('full',on);document.body.classList.toggle('noscroll',on);
+    b.textContent=on?'✕ Exit':'⛶ Full';b.setAttribute('aria-label',on?'Exit full screen':'Full screen');
+    setTimeout(size,60);
+  }
+  b.addEventListener('click',()=>{
+    const on=!st.classList.contains('full');setFull(on);
+    try{
+      if(on&&st.requestFullscreen)st.requestFullscreen().catch(()=>{});
+      else if(on&&st.webkitRequestFullscreen)st.webkitRequestFullscreen();
+      else if(!on&&(document.fullscreenElement||document.webkitFullscreenElement))(document.exitFullscreen||document.webkitExitFullscreen).call(document);
+    }catch(e){}
+  });
+  const chg=()=>{if(!(document.fullscreenElement||document.webkitFullscreenElement)&&st.classList.contains('full'))setFull(false);};
+  document.addEventListener('fullscreenchange',chg);document.addEventListener('webkitfullscreenchange',chg);
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&st.classList.contains('full'))setFull(false);});
+  addEventListener('orientationchange',()=>setTimeout(size,250));
+})();
+
 
 let last=performance.now();
 function loop(now){
