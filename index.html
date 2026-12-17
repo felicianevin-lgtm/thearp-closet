@@ -243,7 +243,7 @@ function sideUnit(L,left){
       AREA=`${side} – section ${s+1} basket shelves`;
       for(const sy of[3,17.5]){
         box(g,w,T,DP,x0,sy-T,0,M.cab);
-        for(let b=0;b<2;b++) box(g,w/2-1.6,10,15,x0+0.8+b*(w/2),sy,DP-17,M.basket);
+        for(let b=0;b<2;b++) basket(g,w/2-1.6,10,DP-3,x0+0.8+b*(w/2),sy,1,'woven');
       }
     }else heights.forEach((h,k)=>{
       AREA=`${side} – section ${s+1}, ${h<10?'skinny':'deep'} drawer`;const d=new THREE.Group();g.add(d);
@@ -283,6 +283,51 @@ function wallBar(g,a,b,y,seed){
   }
 }
 
+// ---- decorative baskets and bins ----
+let BM=null;
+function basketMats(){
+  if(BM)return BM;
+  const tex=(draw,rep)=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');draw(x);
+    const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1]);return t;};
+  const weave=tex(x=>{x.fillStyle='#a9834f';x.fillRect(0,0,128,128);
+    for(let r=0;r<8;r++)for(let k=0;k<8;k++){const o=(r%2)*8;
+      const gr=x.createLinearGradient(0,r*16,0,r*16+16);gr.addColorStop(0,'#d9b98a');gr.addColorStop(.5,'#c49a62');gr.addColorStop(1,'#8f6a3c');
+      x.fillStyle=gr;x.fillRect(k*16+o-8+1,r*16+1,14,14);}
+    x.strokeStyle='rgba(70,45,20,.55)';x.lineWidth=1.5;for(let i=0;i<=128;i+=16){x.beginPath();x.moveTo(0,i);x.lineTo(128,i);x.stroke();}},[1.5,1.2]);
+  const linen=(base,line)=>tex(x=>{x.fillStyle=base;x.fillRect(0,0,128,128);x.globalAlpha=.18;x.fillStyle=line;
+    for(let i=0;i<128;i+=3){x.fillRect(i,0,1,128);x.fillRect(0,i,128,1);}x.globalAlpha=1;},[2,2]);
+  const stripe=tex(x=>{x.fillStyle='#f3ede2';x.fillRect(0,0,128,128);x.fillStyle='#2f3b4a';x.fillRect(0,52,128,10);x.fillRect(0,70,128,4);},[1,1]);
+  BM={weave:new THREE.MeshStandardMaterial({map:weave,roughness:.95}),
+      rim:new THREE.MeshStandardMaterial({color:'#6e4b27',roughness:.8}),
+      liner:new THREE.MeshStandardMaterial({map:stripe,roughness:.9}),
+      fabric:new THREE.MeshStandardMaterial({map:linen('#9aa3a8','#ffffff'),roughness:1}),
+      oat:new THREE.MeshStandardMaterial({map:linen('#e3d8c6','#7a6a55'),roughness:1}),
+      leather:new THREE.MeshStandardMaterial({color:'#7a4a2a',roughness:.55}),
+      tag:new THREE.MeshStandardMaterial({color:'#f6f1e6',roughness:.7}),
+      hole:new THREE.MeshStandardMaterial({color:'#2a1f15',roughness:1}),inner:new THREE.MeshStandardMaterial({color:'#2e2114',roughness:1}),innerF:new THREE.MeshStandardMaterial({color:'#4a4f53',roughness:1})};
+  return BM;
+}
+// kind: 'woven' (seagrass basket with striped liner), 'fabric' (linen bin with leather handle), 'oat' (oatmeal linen bin)
+function basket(g,w,h,d,x,y,z,kind){
+  const B=basketMats(),f=z+d;
+  if(kind==='woven'){
+    box(g,w,h,d,x,y,z,B.weave);
+    box(g,w+0.3,0.9,d+0.3,x-0.15,y+h-0.9,z-0.15,B.rim);                 // wrapped rim
+    box(g,w-0.8,0.05,d-0.8,x+0.4,y+h+0.01,z+0.4,B.inner);               // open top
+    box(g,w-0.6,Math.min(2.4,h*0.25),0.25,x+0.3,y+h-0.9-Math.min(2.4,h*0.25),f+0.02,B.liner); // liner folded over the front
+    for(const s of[0,1]) box(g,0.25,h*0.5,d*0.5,s?x+w:x-0.25,y+h*0.35,z+d*0.25,B.rim); // side handles
+    box(g,Math.min(3,w*0.3),1.6,0.1,x+w/2-Math.min(3,w*0.3)/2,y+h*0.35,f+0.03,B.tag); // little label tag
+  }else{
+    const m=kind==='oat'?B.oat:B.fabric;
+    box(g,w,h,d,x,y,z,m);
+    box(g,w+0.15,0.6,d+0.15,x-0.075,y+h-0.6,z-0.075,m);                   // soft top edge
+    box(g,w-0.6,0.05,d-0.6,x+0.3,y+h+0.01,z+0.3,B.innerF);              // open top
+    box(g,Math.min(4,w*0.45),0.9,0.15,x+w/2-Math.min(4,w*0.45)/2,y+h-2.4,f+0.03,B.leather); // leather pull
+    box(g,0.5,0.5,0.1,x+w/2-Math.min(4,w*0.45)/2-0.25,y+h-2.2,f+0.05,M.chrome);
+    box(g,0.5,0.5,0.1,x+w/2+Math.min(4,w*0.45)/2-0.25,y+h-2.2,f+0.05,M.chrome);
+  }
+}
+
 function tower(g,x,tw,nm){
   const H=dims.H,DP=UD,BT=32;AREA=`Back wall – ${nm} bookshelf`;
   box(g,T,H,DP,x,0,0,M.cab);box(g,T,H,DP,x+tw-T,0,0,M.cab);
@@ -293,7 +338,7 @@ function tower(g,x,tw,nm){
   const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280;};
   for(let i=0;i<n-1;i++){            // top shelf left out: tall open space at the top
     const y=BT+i*gap;box(g,tw-2*T,T,DP,x+T,y-T,0,M.cab);
-    if(i===n-2){box(g,tw-2*T-2,14,DP-4,x+T+1,y,2,mat('#cdbfa6'));continue;} // a big item up top
+    if(i===n-2){basket(g,tw-2*T-2,14,DP-4,x+T+1,y,1.5,'woven');continue;} // a big item up top
     const room=gap-T-1.5;let bx=x+T+0.8;const end=x+tw-T-0.8-(i%3===1?tw*0.35:0);
     while(bx<end-1.2){
       const w=0.9+rnd()*0.9,h=Math.min(room,6.5+rnd()*3.5);
@@ -340,7 +385,7 @@ function backWall(){
     for(const y of[3,17,32]) box(g,bw,T,14,x0,y-T,0,M.cab);
     box(g,bw,3,12,x0,0,0,M.black);
     box(g,bw,H,0.5,x0,0,0,M.cab);
-    for(let x=x0+3;x<x0+bw-8;x+=9) box(g,7,7,10,x,17,2,mat(['#d8cbb4','#b9c4cc','#e2d9cf'][Math.round(x)%3]));
+    {const bn=Math.max(1,Math.floor((bw-1)/8.5)),bwid=(bw-1-(bn-1)*0.6)/bn;for(let k=0;k<bn;k++) basket(g,bwid,7.5,11,x0+0.5+k*(bwid+0.6),17,1.5,k%2?'oat':'fabric');}
     pullDown(g,x0,bw,nm); // narrow pull-down rod, fits an 18 in opening
     label(g,'Open shelving',x0+bw/2,24,18);
   }
