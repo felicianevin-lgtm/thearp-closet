@@ -101,7 +101,7 @@ a{color:var(--acc2)}
     <h2>What's on each wall</h2>
     <h3>Back wall</h3>
     <ul>
-      <li>Boot &amp; shoe towers, floor to ceiling, at both ends (tall open cubbies for boots, short shelves for shoes)</li>
+      <li>Floor-to-ceiling open bookshelves at both ends, with evenly spaced shelves all the way down</li>
       <li>Two pull-down hanging rods up high, one each side</li>
       <li>Pull-out sliding mirror in the middle, with storage above and below</li>
       <li>Open shelving underneath the hanging</li>
@@ -110,13 +110,14 @@ a{color:var(--acc2)}
     <ul>
       <li>Cabinets across the top</li>
       <li>Two hang bars, one per section</li>
-      <li>Drawers in each section: skinny, skinny, deep</li>
+      <li>Drawers in each section: two skinny on top (socks, underwear), one deep on the bottom (jeans, sweaters)</li>
     </ul>
     <h3>Right side</h3>
     <ul>
       <li>Cabinets across the top</li>
       <li>One long hang bar</li>
-      <li>Two deep drawers in each section</li>
+      <li>Left section: two deep drawers</li>
+      <li>Right section: open shelves for baskets instead of drawers</li>
     </ul>
   </section>
   <section class="card">
@@ -135,7 +136,7 @@ a{color:var(--acc2)}
       <li>Pull-down closet rods, 2-pack, adjustable 26–35 in (back wall)</li>
       <li>Sliding pull-out closet mirror, 47 × 12 in (back wall center)</li>
     </ul>
-    <p class="note">At 8 ft wide, the boot towers are slimmed to 15 in so each back-wall hanging space is 27 in, inside the rods' 26–35 in range.</p>
+    <p class="note">At 8 ft wide, the end bookshelves are slimmed to 15 in so each back-wall hanging space is 27 in, inside the rods' 26–35 in range.</p>
   </section>
 </aside>
 </main>
@@ -182,7 +183,7 @@ const M={
   cab:mat('#f1ede6'),front:mat('#fbf9f5',{roughness:.5}),
   wall:mat('#dcd6cc',{roughness:.95}),floor:mat('#a8805a',{roughness:.8}),
   chrome:mat('#d4d8db',{metalness:.85,roughness:.25}),black:mat('#26272a',{roughness:.5}),
-  mirror:mat('#a9c4d1',{metalness:.2,roughness:.1,emissive:'#4d6a78',emissiveIntensity:.3}),silver:mat('#9ea4a8',{metalness:.6,roughness:.35}),boot:mat('#5a3b26'),shoe:mat('#3a3a3d')
+  mirror:mat('#a9c4d1',{metalness:.2,roughness:.1,emissive:'#4d6a78',emissiveIntensity:.3}),silver:mat('#9ea4a8',{metalness:.6,roughness:.35}),basket:mat('#b48c5c',{roughness:.95}),boot:mat('#5a3b26'),shoe:mat('#3a3a3d')
 };
 const CL=['#6d7f96','#c9b8a3','#2f3a4a','#8e4b4b','#e8e2d6','#4c6b5c','#b79a6e','#1f2328','#a7a9ad','#7a5a7d'];
 const GM=CL.map(c=>mat(c,{roughness:.9}));
@@ -235,9 +236,15 @@ function sideUnit(L,left){
   const heights=left?[14,7.5,7.5]:[14.5,14.5];
   for(let s=0;s<n;s++){
     const x0=s*sw+(s?T/2:T),x1=(s+1)*sw-(s<n-1?T/2:T),w=x1-x0;
-    // drawers
+    // drawers, or open shelves with baskets (right side, right bay)
     let y=3;
-    heights.forEach((h,k)=>{
+    if(!left&&s===1){
+      AREA=`${side} – section 2 basket shelves`;
+      for(const sy of[3,17.5]){
+        box(g,w,T,DP,x0,sy-T,0,M.cab);
+        for(let b=0;b<2;b++) box(g,w/2-1.6,10,15,x0+0.8+b*(w/2),sy,DP-17,M.basket);
+      }
+    }else heights.forEach((h,k)=>{
       AREA=`${side} – section ${s+1}, ${h<10?'skinny':'deep'} drawer`;const d=new THREE.Group();g.add(d);
       box(d,w-0.4,h-0.35,T,x0+0.2,y+0.15,DP-T,M.front);
       box(d,w-2,h-2.5,DP-3,x0+1,y+0.8,1.5,M.cab);
@@ -263,30 +270,28 @@ function sideUnit(L,left){
     label(g,'Skinny drawers',sw*1.5,BT-4,DP+5);label(g,'Deep drawer',sw*1.5,9,DP+5);
   }else{
     label(g,'Long hang bar',L/2,CB-8,20);
-    label(g,'Deep drawers',sw/2,BT/2,DP+5);label(g,'Deep drawers',sw*1.5,BT/2,DP+5);
+    label(g,'Deep drawers',sw/2,BT/2,DP+5);label(g,'Shelves for baskets',sw*1.5,BT/2,DP+5);
   }
   return g;
 }
 
 function tower(g,x,tw,nm){
-  const H=dims.H,DP=24;AREA=`Back wall – ${nm} boot & shoe tower`;
+  const H=dims.H,DP=24;AREA=`Back wall – ${nm} bookshelf`;
   box(g,T,H,DP,x,0,0,M.cab);box(g,T,H,DP,x+tw-T,0,0,M.cab);
   box(g,tw,H,0.5,x,0,0,M.cab);box(g,tw-2*T,3,DP-2,x+T,0,0,M.black);
-  const seq=[18,9,9,18,9,9,18,9,9,18];let y=3;
-  box(g,tw-2*T,T,DP,x+T,y-T,0,M.cab);
-  for(const h of seq){
-    if(y+h>H-T) break;
-    const ny=y+h;
-    if(h>12){ // pair of boots
-      const bh=Math.min(h-3,15);
-      box(g,3.5,bh,9,x+tw/2-4.5,y,6,M.boot);box(g,3.5,bh,9,x+tw/2+1,y,6,M.boot);
-    }else if(((y|0)%3)!==1){
-      box(g,3.4,3,9.5,x+tw/2-4.2,y,7,M.shoe);box(g,3.4,3,9.5,x+tw/2+0.8,y,7,M.shoe);
+  const n=Math.max(5,Math.round((H-3)/12)),gap=(H-3)/n;let seed=Math.round(x)+7;
+  const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280;};
+  for(let i=0;i<n;i++){
+    const y=3+i*gap;box(g,tw-2*T,T,DP,x+T,y,0,M.cab);
+    const top=y+T,room=gap-T-1.5;let bx=x+T+0.8;const end=x+tw-T-0.8-(i%3===1?tw*0.35:0);
+    while(bx<end-1.2){
+      const w=0.9+rnd()*0.9,h=Math.min(room,6.5+rnd()*3.5);
+      if(bx+w>end)break;
+      box(g,w,h,8,bx,top,DP-10,GM[Math.floor(rnd()*GM.length)]);bx+=w+0.08;
     }
-    box(g,tw-2*T,T,DP,x+T,ny-T,0,M.cab);y=ny;
   }
   box(g,tw,T,DP,x,H-T,0,M.cab);
-  label(g,'Boot & shoe tower',x+tw/2,H-10,DP+4);
+  label(g,'Floor-to-ceiling bookshelf',x+tw/2,H-10,DP+4);
 }
 
 function pullDown(g,x0,w,nm){
