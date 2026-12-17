@@ -128,7 +128,7 @@ a{color:var(--acc2)}
     <input type="range" id="d" min="60" max="132" step="6" value="96">
     <label for="h">Ceiling height <span id="hv"></span></label>
     <input type="range" id="h" min="84" max="120" step="6" value="96">
-    <p class="note">Set to your 6 × 8 closet: the back wall is 6 ft wide, the side walls are 8 ft deep, and the ceiling is 8 ft. Planning sizes: bookshelves 16½ in wide × 18 in deep, floor to ceiling, shelves about 12 in apart. The mirror slot is 3 in wide; the brisafe mirror is 47 in tall × 12 in wide and stores edge-on (its thickness and rail size aren't listed, so confirm when it arrives). The mirror is centered on the back wall, with an 18 in hanging space on each side of it. Each holds a narrow pull-down rod (18–48 in type, about 12⅜ in deep) that pulls down to her reach. Each side runs 6 ft 6 in, from the door to the back-wall units, in two 39 in sections. All cabinets, drawers, shelves and bookshelves are 18 in deep (inside the 15–20 in limit); hangers may stick out about an inch. The side hang bars sit 9 in off the wall, just under the cabinets, on brackets screwed into the side wall, so there are no tall panels to block the bookshelves. With 18 in deep sides, the walkway between them is 36 in. Above the drawers the back ends of the sides are open; the corner bookshelves sit behind the side clothes and are for books that aren't needed often. The upper cabinets on the sides are 16 in tall, so the side hang bars sit at about 77 in (6 ft 5 in) off the floor. Cabinet and drawer sizes are standard closet sizes, not measured.</p>
+    <p class="note">Set to your 6 × 8 closet: the back wall is 6 ft wide, the side walls are 8 ft deep, and the ceiling is 8 ft. Planning sizes: bookshelves 16½ in wide × 18 in deep, with a closed panel below 32 in (behind the side drawers), shelves about 13 in apart above that, and no top shelf, so the top opening is about 26 in tall for bigger items. The mirror slot is 3 in wide; the brisafe mirror is 47 in tall × 12 in wide and stores edge-on (its thickness and rail size aren't listed, so confirm when it arrives). The mirror is centered on the back wall, with an 18 in hanging space on each side of it. Each holds a narrow pull-down rod (18–48 in type, about 12⅜ in deep) that pulls down to her reach. Each side runs 6 ft 6 in, from the door to the back-wall units, in two 39 in sections. All cabinets, drawers, shelves and bookshelves are 18 in deep (inside the 15–20 in limit); hangers may stick out about an inch. The side hang bars sit 9 in off the wall, just under the cabinets, on brackets screwed into the side wall, so there are no tall panels to block the bookshelves. With 18 in deep sides, the walkway between them is 36 in. Above the drawers the back ends of the sides are open; the corner bookshelves sit behind the side clothes and are for books that aren't needed often. The upper cabinets on the sides are 16 in tall, so the side hang bars sit at about 77 in (6 ft 5 in) off the floor. Cabinet and drawer sizes are standard closet sizes, not measured.</p>
   </section>
   <section class="card">
     <h2>Products shown</h2>
@@ -284,22 +284,25 @@ function wallBar(g,a,b,y,seed){
 }
 
 function tower(g,x,tw,nm){
-  const H=dims.H,DP=UD;AREA=`Back wall – ${nm} bookshelf`;
+  const H=dims.H,DP=UD,BT=32;AREA=`Back wall – ${nm} bookshelf`;
   box(g,T,H,DP,x,0,0,M.cab);box(g,T,H,DP,x+tw-T,0,0,M.cab);
-  box(g,tw,H,0.5,x,0,0,M.cab);box(g,tw-2*T,3,DP-2,x+T,0,0,M.black);
-  const n=Math.max(5,Math.round((H-3)/12)),gap=(H-3)/n;let seed=Math.round(x)+7;
+  box(g,tw,H,0.5,x,0,0,M.cab);
+  // closed panel below drawer height (hidden behind the side drawers)
+  box(g,tw-2*T,BT,T,x+T,0,DP-T,M.cab);
+  const n=Math.max(3,Math.round((H-BT)/12)),gap=(H-BT)/n;let seed=Math.round(x)+7;
   const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280;};
-  for(let i=0;i<n;i++){
-    const y=3+i*gap;box(g,tw-2*T,T,DP,x+T,y,0,M.cab);
-    const top=y+T,room=gap-T-1.5;let bx=x+T+0.8;const end=x+tw-T-0.8-(i%3===1?tw*0.35:0);
+  for(let i=0;i<n-1;i++){            // top shelf left out: tall open space at the top
+    const y=BT+i*gap;box(g,tw-2*T,T,DP,x+T,y-T,0,M.cab);
+    if(i===n-2){box(g,tw-2*T-2,14,DP-4,x+T+1,y,2,mat('#cdbfa6'));continue;} // a big item up top
+    const room=gap-T-1.5;let bx=x+T+0.8;const end=x+tw-T-0.8-(i%3===1?tw*0.35:0);
     while(bx<end-1.2){
       const w=0.9+rnd()*0.9,h=Math.min(room,6.5+rnd()*3.5);
       if(bx+w>end)break;
-      box(g,w,h,8,bx,top,DP-10,GM[Math.floor(rnd()*GM.length)]);bx+=w+0.08;
+      box(g,w,h,8,bx,y,DP-10,GM[Math.floor(rnd()*GM.length)]);bx+=w+0.08;
     }
   }
   box(g,tw,T,DP,x,H-T,0,M.cab);
-  label(g,'Floor-to-ceiling bookshelf',x+tw/2,H-10,DP+4);
+  label(g,'Bookshelf',x+tw/2,H-10,DP+4);
 }
 
 function pullDown(g,x0,w,nm){
