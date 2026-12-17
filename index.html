@@ -328,6 +328,50 @@ function basket(g,w,h,d,x,y,z,kind){
   }
 }
 
+// ---- display pieces for the bookshelf tops ----
+function purse(g,x,y,z,c){
+  const m=mat(c),dk=mat('#3b2a1e'),gold=new THREE.MeshStandardMaterial({color:'#c9a24a',metalness:.7,roughness:.3});
+  box(g,5.4,4.6,2.6,x,y,z,m);                                   // body
+  box(g,5.5,1.9,0.2,x-0.05,y+2.8,z+2.6,m);                      // front flap
+  box(g,0.8,0.6,0.15,x+2.3,y+2.9,z+2.8,gold);                   // clasp
+  box(g,5.6,0.15,2.7,x-0.1,y+4.55,z-0.05,dk);                   // piping
+  const h=new THREE.Mesh(new THREE.TorusGeometry(1.9,0.16,8,20,Math.PI),m);
+  h.position.set(x+2.7,y+4.6,z+1.3);h.castShadow=true;h.userData.area=AREA;g.add(h); // handle
+}
+function boots(g,x,y,z,c){
+  const m=mat(c,{roughness:.45}),sole=mat('#1c1714');
+  for(let k=0;k<2;k++){
+    const bx=x+k*3.2;
+    box(g,2.8,13,3.4,bx,y+1.2,z,m);                             // shaft
+    box(g,2.8,3.2,8.4,bx,y+0.4,z,m);                            // foot
+    box(g,2.9,0.4,8.6,bx-0.05,y,z-0.1,sole);                    // sole
+    box(g,2.2,1.2,1.8,bx+0.3,y,z+0.1,sole);                     // heel
+    box(g,2.9,0.5,3.5,bx-0.05,y+13.7,z-0.05,mat('#2a211b'));    // cuff
+  }
+}
+
+function shoePair(g,x,y,z,kind,c){
+  const m=mat(c,{roughness:.5}),sole=mat(kind==='sandal'?'#c8a77e':'#1f1a17');
+  for(let k=0;k<2;k++){
+    const sx=x+k*3.2;
+    if(kind==='sandal'){
+      box(g,2.7,0.5,9,sx,y,z,sole);                                // footbed
+      for(const sz of[1.6,4.2]) box(g,2.8,0.9,0.6,sx-0.05,y+0.5,z+9-sz,m); // straps
+      box(g,2.8,1.2,0.5,sx-0.05,y+0.5,z+0.6,m);                    // heel strap
+    }else if(kind==='sneaker'){
+      box(g,2.8,0.7,9.2,sx,y,z,mat('#f2f0ea'));                    // sole
+      box(g,2.6,2.6,7.6,sx+0.1,y+0.7,z+0.2,m);                     // upper
+      box(g,2.4,1.2,1.6,sx+0.2,y+0.7,z+7.8,m);                     // toe
+      box(g,1.2,0.1,3,sx+0.7,y+3.31,z+3.4,mat('#ffffff'));         // laces
+    }else{                                                          // pump
+      box(g,2.5,0.3,8.4,sx+0.1,y+1.6,z+0.4,sole);                  // raised insole line
+      box(g,2.6,1.6,4.6,sx,y,z+4.4,m);                             // front of shoe
+      box(g,2.4,2.4,2.4,sx+0.1,y,z+0.2,m);                         // back of shoe
+      box(g,0.6,2.2,0.6,sx+1,y,z+0.2,sole);                        // heel
+    }
+  }
+}
+
 function tower(g,x,tw,nm){
   const H=dims.H,DP=UD,BT=32;AREA=`Back wall – ${nm} bookshelf`;
   box(g,T,H,DP,x,0,0,M.cab);box(g,T,H,DP,x+tw-T,0,0,M.cab);
@@ -338,7 +382,12 @@ function tower(g,x,tw,nm){
   const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280;};
   for(let i=0;i<n-1;i++){            // top shelf left out: tall open space at the top
     const y=BT+i*gap;box(g,tw-2*T,T,DP,x+T,y-T,0,M.cab);
-    if(i===n-2){basket(g,tw-2*T-2,14,DP-4,x+T+1,y,1.5,'woven');continue;} // a big item up top
+    if(i===n-2){                     // top opening: a purse and a pair of boots
+      const L=nm==='left',ix=x+T,iw=tw-2*T;
+      AREA=`Back wall – ${nm} bookshelf top (purse and boots)`;
+      if(L){boots(g,ix+0.4,y,4,'#2d2724');purse(g,ix+iw-5.8,y,6,'#b07a45');}
+      else{purse(g,ix+0.4,y,6,'#c99a8f');boots(g,ix+iw-6.4,y,4,'#7a4a2a');}
+      AREA=`Back wall – ${nm} bookshelf`;continue;} // a big item up top
     const room=gap-T-1.5;let bx=x+T+0.8;const end=x+tw-T-0.8-(i%3===1?tw*0.35:0);
     while(bx<end-1.2){
       const w=0.9+rnd()*0.9,h=Math.min(room,6.5+rnd()*3.5);
@@ -385,7 +434,10 @@ function backWall(){
     for(const y of[3,17,32]) box(g,bw,T,14,x0,y-T,0,M.cab);
     box(g,bw,3,12,x0,0,0,M.black);
     box(g,bw,H,0.5,x0,0,0,M.cab);
-    {const bn=Math.max(1,Math.floor((bw-1)/8.5)),bwid=(bw-1-(bn-1)*0.6)/bn;for(let k=0;k<bn;k++) basket(g,bwid,7.5,11,x0+0.5+k*(bwid+0.6),17,1.5,k%2?'oat':'fabric');}
+    {const L=nm==='left';                // shoes and sandals on the open shelves
+      AREA=`Back wall – ${nm} shoes`;
+      shoePair(g,x0+1.5,3,2,L?'sneaker':'pump',L?'#d9d4cc':'#1f1f22');shoePair(g,x0+bw-8,3,2,L?'pump':'sneaker',L?'#b5765a':'#8ea3b5');
+      shoePair(g,x0+1.5,17,2,'sandal',L?'#a0673f':'#e7d9c4');shoePair(g,x0+bw-8,17,2,'sandal',L?'#d8b7a3':'#3a2c22');}
     pullDown(g,x0,bw,nm); // narrow pull-down rod, fits an 18 in opening
     label(g,'Open shelving',x0+bw/2,24,18);
   }
