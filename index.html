@@ -94,7 +94,7 @@ body.noscroll{overflow:hidden}
     <button id="addnote" aria-pressed="false">Add note</button>
     <button id="labels">Hide labels</button>
     <button id="decor">Hide clothes</button>
-    <button id="open" class="acc" aria-pressed="false"><span class="long">Open drawers, mirror &amp; rods</span><span class="short">Open it up</span></button>
+    <button id="open" class="acc" aria-pressed="false"><span class="long">Open drawers, doors, mirror &amp; rods</span><span class="short">Open it up</span></button>
   </div>
 </div>
 <aside>
@@ -117,13 +117,13 @@ body.noscroll{overflow:hidden}
     </ul>
     <h3>Left side</h3>
     <ul>
-      <li>Cabinets across the top</li>
+      <li>Cabinets across the top with sliding doors</li>
       <li>Two hang bars, one per section, on brackets screwed into the side wall</li>
       <li>Drawers in each section: two skinny on top (socks, underwear), one deep on the bottom (jeans, sweaters)</li>
     </ul>
     <h3>Right side</h3>
     <ul>
-      <li>Cabinets across the top</li>
+      <li>Cabinets across the top with sliding doors</li>
       <li>One long hang bar on brackets screwed into the side wall</li>
       <li>Left section: two deep drawers</li>
       <li>Right section: open shelves for baskets instead of drawers</li>
@@ -271,11 +271,14 @@ function sideUnit(L,left){
       y+=h;
     });
     AREA=`${side} – section ${s+1} cabinets`;
-    const dw=w/2;
+    // bypass SLIDING doors on a two-lane top/bottom track (no swing-out doors)
+    const dh=H-CB-T-1.2,dw=w/2+0.6,ty=CB+T/2+0.6;
+    box(g,w-0.2,0.5,1.5,x0+0.1,ty-0.5,CD-0.2,M.chrome);box(g,w-0.2,0.5,1.5,x0+0.1,ty+dh,CD-0.2,M.chrome);   // tracks
     for(let k=0;k<2;k++){
-      box(g,dw-0.3,H-CB-T-0.6,T,x0+k*dw+0.15,CB+T/2+0.3,CD,M.front);
-      const hx=x0+k*dw+(k?2:dw-2.6);
-      box(g,0.5,5,0.6,hx,CB+2,CD+T,M.chrome);
+      const dz=k?CD+0.55:CD-0.15,dx=k?x0+w-dw-0.1:x0+0.1,dg=new THREE.Group();g.add(dg);
+      box(dg,dw,dh,0.5,dx,ty,dz,M.front);
+      const fx=k?dx+dw-2.2:dx+1.4; box(dg,0.7,4.5,0.15,fx,ty+dh/2-2.25,dz+0.5,M.black);                // recessed finger pull
+      if(k) anims.push(e=>dg.position.x=-e*(w-dw-0.2));                                                  // front door slides over the back one
     }
     if(left){AREA=`${side} – section ${s+1} hang bar`;wallBar(g,x0+1,x1-1,CB-3,s*3+1);label(g,'Hang bar',x0+w/2,CB-8,20);}
     const cx=x0+w/2;
@@ -523,7 +526,7 @@ let cur='overview';
 document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>{cur=b.dataset.v;go(cur);}));
 $('decor').addEventListener('click',e=>{showDecor=!showDecor;e.currentTarget.textContent=showDecor?'Hide clothes':'Show clothes';root.traverse(o=>{if(o.userData.decor)o.visible=showDecor;});});
 $('labels').addEventListener('click',e=>{showLabels=!showLabels;e.currentTarget.textContent=showLabels?'Hide labels':'Show labels';labels.forEach(s=>s.visible=showLabels);});
-$('open').addEventListener('click',e=>{openT=openT?0:1;e.currentTarget.setAttribute('aria-pressed',!!openT);const b=e.currentTarget;b.querySelector('.long').textContent=openT?'Close it all back up':'Open drawers, mirror & rods';b.querySelector('.short').textContent=openT?'Close it up':'Open it up';});
+$('open').addEventListener('click',e=>{openT=openT?0:1;e.currentTarget.setAttribute('aria-pressed',!!openT);const b=e.currentTarget;b.querySelector('.long').textContent=openT?'Close it all back up':'Open drawers, doors, mirror & rods';b.querySelector('.short').textContent=openT?'Close it up':'Open it up';});
 
 const fi=n=>`${Math.floor(n/12)} ft${n%12?' '+n%12+' in':''}`;
 function readDims(){
