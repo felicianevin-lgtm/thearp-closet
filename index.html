@@ -38,29 +38,65 @@ label span{color:var(--mut);font-weight:400}
 input[type=range]{width:100%;height:32px;accent-color:var(--acc)}
 .note{font-size:13px;color:var(--mut);margin-top:10px}
 a{color:var(--acc2)}
+.zoom{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:8px}
+.zoom button{width:44px;padding:0;font-size:22px;line-height:1}
+#stage.pin{outline:3px solid var(--acc);outline-offset:-3px}#stage.pin canvas{cursor:crosshair}
+.short{display:none}
+@media(max-width:600px){
+  #stage{height:64svh;min-height:420px;border-radius:12px}
+  .bar{gap:6px;left:8px;right:8px;bottom:8px}.bar button{flex:1 1 auto;padding:0 10px;font-size:14px;min-height:40px}.sp{display:none}
+  .long{display:none}.short{display:inline}
+  main{padding-inline:10px}header{padding-inline:14px}
+}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chips button{min-height:36px;padding:0 12px;font-size:14px;border-radius:999px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;color:#fff;background:var(--tc,#6b645a);vertical-align:1px}
+#list{list-style:none;padding:0;margin:8px 0 0;display:flex;flex-direction:column;gap:8px}
+#list li{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:30px minmax(0,1fr);gap:4px 10px}
+#list .num{width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+#list .area{font-weight:600;font-size:14px}#list .txt{grid-column:2;white-space:pre-wrap;overflow-wrap:anywhere}
+#list .act{grid-column:2;display:flex;gap:8px;flex-wrap:wrap}#list .act button{min-height:36px;font-size:14px;padding:0 12px}
+.empty{color:var(--mut);font-size:14px}
+#sheet{position:fixed;inset:0;background:#0006;display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+#sheet.on{display:flex}
+#sheet form{background:var(--card);color:var(--ink);border-radius:16px;padding:18px;width:min(460px,100%);max-height:90svh;overflow:auto}
+#sheet input[type=text],#sheet textarea{width:100%;font:16px Figtree,system-ui,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+#sheet textarea{min-height:110px;resize:vertical}
+#sheet .row{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+@media(max-width:600px){#sheet{align-items:flex-end;padding:0}#sheet form{border-radius:16px 16px 0 0;width:100%}}
 </style>
 </head>
 <body>
 <header>
 <h1>Thearp closet, in 3D</h1>
-<p>Built from your three sketches: back wall, left side and right side. Drag to spin it, scroll or pinch to zoom, right-drag to slide around.</p>
+<p id="intro">Back wall, left side and right side. Drag to spin it, scroll to zoom, right-drag to slide around. Tap <b>Add note</b> to pin a tagged note on any spot.</p>
 </header>
 <main>
 <div id="stage">
   <div id="view"></div>
   <div id="load">Loading the 3D model…</div>
-  <div class="top">Drag to spin · scroll to zoom</div>
+  <div class="top" id="hint">Drag to spin · scroll to zoom</div>
+  <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
   <div class="bar">
     <button data-v="overview" aria-pressed="true">Overview</button>
     <button data-v="back">Back wall</button>
     <button data-v="left">Left side</button>
     <button data-v="right">Right side</button>
     <span class="sp"></span>
+    <button id="addnote" aria-pressed="false">Add note</button>
     <button id="labels" aria-pressed="true">Labels</button>
-    <button id="open" class="acc" aria-pressed="false">Open drawers, mirror &amp; rods</button>
+    <button id="open" class="acc" aria-pressed="false"><span class="long">Open drawers, mirror &amp; rods</span><span class="short">Open it up</span></button>
   </div>
 </div>
 <aside>
+  <section class="card" id="notes">
+    <h2>Notes</h2>
+    <p class="note" style="margin-top:0">Tap <b>Add note</b>, then tap the spot on the closet. Each note gets a numbered pin and a tag.</p>
+    <div class="chips" id="filter"></div>
+    <ul id="list"></ul>
+    <div class="chips"><button id="add2">Add a note</button><button id="copy">Copy all notes</button></div>
+    <p class="note">Notes are saved in this browser on this device. Use <b>Copy all notes</b> to text or email them to someone.</p>
+  </section>
   <section class="card">
     <h2>What's on each wall</h2>
     <h3>Back wall</h3>
@@ -103,6 +139,19 @@ a{color:var(--acc2)}
   </section>
 </aside>
 </main>
+<div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh">
+  <form id="nf">
+    <h2 id="sh">New note</h2>
+    <label for="narea">Spot</label>
+    <input type="text" id="narea">
+    <label>Tag</label>
+    <div class="chips" id="ntags"></div>
+    <input type="text" id="ntag" placeholder="Or type your own tag">
+    <label for="ntext">Note</label>
+    <textarea id="ntext" placeholder="What should change, be measured, bought…"></textarea>
+    <div class="row"><button type="button" id="ncancel">Cancel</button><button type="submit" class="acc">Save note</button></div>
+  </form>
+</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -139,15 +188,15 @@ const CL=['#6d7f96','#c9b8a3','#2f3a4a','#8e4b4b','#e8e2d6','#4c6b5c','#b79a6e',
 const GM=CL.map(c=>mat(c,{roughness:.9}));
 
 let sideL,sideR,root,anims=[],labels=[],dims={W:96,D:72,H:96},openE=0,openT=0,showLabels=true;
-const T=0.75;
+const T=0.75;let AREA='';
 
 function box(g,w,h,d,x,y,z,m){
   const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
-  b.position.set(x+w/2,y+h/2,z+d/2);b.castShadow=b.receiveShadow=true;g.add(b);return b;
+  b.position.set(x+w/2,y+h/2,z+d/2);b.castShadow=b.receiveShadow=true;b.userData.area=AREA;g.add(b);return b;
 }
 function rodX(g,len,x,y,z,r,m){
   const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,16),m||M.chrome);
-  c.rotation.z=Math.PI/2;c.position.set(x+len/2,y,z);c.castShadow=true;g.add(c);return c;
+  c.rotation.z=Math.PI/2;c.position.set(x+len/2,y,z);c.castShadow=true;c.userData.area=AREA;g.add(c);return c;
 }
 function label(g,text,x,y,z){
   const cv=document.createElement('canvas'),cx=cv.getContext('2d');
@@ -170,41 +219,42 @@ function clothes(g,x0,x1,y,z,seed){
 }
 
 function sideUnit(L,left){
-  const g=new THREE.Group(),H=dims.H,DP=24,CD=14,BT=32,CB=H-24,n=2,sw=L/n;
+  const g=new THREE.Group(),H=dims.H,DP=24,CD=14,BT=32,CB=H-24,n=2,sw=L/n,side=left?'Left side':'Right side';
+  AREA=side+' – frame';
   // end + section panels
   for(let i=0;i<=n;i++){
     const px=Math.min(Math.max(i*sw-T/2,0),L-T);
     if(i===0||i===n||left) box(g,T,H,DP,px,0,0,M.cab);
     else {box(g,T,BT,DP,px,0,0,M.cab);box(g,T,H-CB,CD,px,CB,0,M.cab);}
   }
-  box(g,L,T,DP,0,BT-T,0,M.cab);            // drawer bank top
+  box(g,L,T,DP,0,BT-T,0,M.cab);AREA=side+' – drawers';            // drawer bank top
   box(g,L,3,DP-3,0,0,0,M.black);           // toe kick
-  box(g,L,T,CD,0,CB,0,M.cab);              // cabinet bottom
+  AREA=side+' – cabinets';box(g,L,T,CD,0,CB,0,M.cab);              // cabinet bottom
   box(g,L,T,CD,0,H-T,0,M.cab);             // cabinet top
-  box(g,L,H,0.5,0,0,0,M.cab);              // back panel
+  AREA=side+' – wall panel';box(g,L,H,0.5,0,0,0,M.cab);              // back panel
   const heights=left?[14,7.5,7.5]:[14.5,14.5];
   for(let s=0;s<n;s++){
     const x0=s*sw+(s?T/2:T),x1=(s+1)*sw-(s<n-1?T/2:T),w=x1-x0;
     // drawers
     let y=3;
     heights.forEach((h,k)=>{
-      const d=new THREE.Group();g.add(d);
+      AREA=`${side} – section ${s+1}, ${h<10?'skinny':'deep'} drawer`;const d=new THREE.Group();g.add(d);
       box(d,w-0.4,h-0.35,T,x0+0.2,y+0.15,DP-T,M.front);
       box(d,w-2,h-2.5,DP-3,x0+1,y+0.8,1.5,M.cab);
       rodX(d,Math.min(10,w*0.4),x0+w/2-Math.min(10,w*0.4)/2,y+h/2,DP+0.9,0.3);
       const z0=d.position.z;anims.push(e=>d.position.z=z0+e*(15-k*1.5));
       y+=h;
     });
-    // cabinet doors (pairs)
+    AREA=`${side} – section ${s+1} cabinets`;
     const dw=w/2;
     for(let k=0;k<2;k++){
       box(g,dw-0.3,H-CB-T-0.6,T,x0+k*dw+0.15,CB+T/2+0.3,CD,M.front);
       const hx=x0+k*dw+(k?2:dw-2.6);
       box(g,0.5,5,0.6,hx,CB+2,CD+T,M.chrome);
     }
-    if(left){rodX(g,w,x0,CB-3,12,0.6);clothes(g,x0,x1,CB-3,12,s*3+1);}
+    if(left){AREA=`${side} – section ${s+1} hang bar`;rodX(g,w,x0,CB-3,12,0.6);clothes(g,x0,x1,CB-3,12,s*3+1);}
   }
-  if(!left){rodX(g,L-2*T,T,CB-3,12,0.6);clothes(g,T,L-T,CB-3,12,5);}
+  if(!left){AREA=side+' – long hang bar';rodX(g,L-2*T,T,CB-3,12,0.6);clothes(g,T,L-T,CB-3,12,5);}
   // labels
   label(g,'Cabinets',L/2,CB+(H-CB)/2,CD+4);
   if(left){
@@ -218,8 +268,8 @@ function sideUnit(L,left){
   return g;
 }
 
-function tower(g,x,tw,flip){
-  const H=dims.H,DP=24;
+function tower(g,x,tw,nm){
+  const H=dims.H,DP=24;AREA=`Back wall – ${nm} boot & shoe tower`;
   box(g,T,H,DP,x,0,0,M.cab);box(g,T,H,DP,x+tw-T,0,0,M.cab);
   box(g,tw,H,0.5,x,0,0,M.cab);box(g,tw-2*T,3,DP-2,x+T,0,0,M.black);
   const seq=[18,9,9,18,9,9,18,9,9,18];let y=3;
@@ -239,13 +289,13 @@ function tower(g,x,tw,flip){
   label(g,'Boot & shoe tower',x+tw/2,H-10,DP+4);
 }
 
-function pullDown(g,x0,w){
-  const H=dims.H,pz=4,py=H-28,len=22;
+function pullDown(g,x0,w,nm){
+  const H=dims.H,pz=4,py=H-28,len=22;AREA=`Back wall – ${nm} pull-down rod`;
   const piv=new THREE.Group();piv.position.set(x0+w/2,py,pz);g.add(piv);
   // wall housings (black, like the product)
   box(g,2.5,14,4,x0+0.2,py-4,1,M.black);box(g,2.5,14,4,x0+w-2.7,py-4,1,M.black);
   const arm=new THREE.CylinderGeometry(0.45,0.45,len,10);
-  for(const s of[-1,1]){const a=new THREE.Mesh(arm,M.chrome);a.position.set(s*(w/2-1.5),len/2,0);a.castShadow=true;piv.add(a);}
+  for(const s of[-1,1]){const a=new THREE.Mesh(arm,M.chrome);a.userData.area=AREA;a.position.set(s*(w/2-1.5),len/2,0);a.castShadow=true;piv.add(a);}
   const bar=rodX(piv,w-3,-(w-3)/2,len,0,0.6);
   const hang=new THREE.Group();hang.position.set(0,len,0);piv.add(hang);
   clothes(hang,-(w-3)/2,(w-3)/2,0,0,Math.round(x0));
@@ -256,28 +306,29 @@ function pullDown(g,x0,w){
 
 function backWall(){
   const g=new THREE.Group(),{W,H}=dims,MB=12,TW=Math.max(12,Math.min(18,(W-MB-54)/2));
-  tower(g,0,TW);tower(g,W-TW,TW);
+  tower(g,0,TW,'left');tower(g,W-TW,TW,'right');
   const mx=W/2-MB/2,bw=(W-2*TW-MB)/2;
-  // mirror bay side panels
+  AREA='Back wall – mirror & storage';
   box(g,T,H,24,mx,0,0,M.cab);box(g,T,H,24,mx+MB-T,0,0,M.cab);
   box(g,MB,H,0.5,mx,0,0,M.cab);
   for(const y of[3,15,H-18,H-9,H-T]) box(g,MB-2*T,T,24,mx+T,y-T,0,M.cab);
   box(g,MB-2*T,3,22,mx+T,0,0,M.black);
   // mirror on slide
   const mg=new THREE.Group();mg.position.set(W/2,30+47/2,12);g.add(mg);
-  const fr=new THREE.Mesh(new THREE.BoxGeometry(1.2,48,21),M.silver);fr.castShadow=true;mg.add(fr);
-  for(const s of[-1,1]){const m=new THREE.Mesh(new THREE.BoxGeometry(0.1,46,19),M.mirror);m.position.x=s*0.62;mg.add(m);}
+  const fr=new THREE.Mesh(new THREE.BoxGeometry(1.2,48,21),M.silver);fr.castShadow=true;fr.userData.area='Back wall – pull-out mirror';mg.add(fr);
+  for(const s of[-1,1]){const m=new THREE.Mesh(new THREE.BoxGeometry(0.1,46,19),M.mirror);m.position.x=s*0.62;m.userData.area='Back wall – pull-out mirror';mg.add(m);}
   box(g,8,1,22,W/2-4,30+48,1,M.chrome); // track
   anims.push(e=>{const a=Math.min(1,e*1.6),b=Math.max(0,e*1.6-0.6)/1;mg.position.z=12+a*18;mg.rotation.y=Math.min(1,b)*Math.PI/2;});
   label(g,'Pull-out mirror',W/2,30+47/2,36);
   // hanging bays
   for(const x0 of[TW,mx+MB]){
+    AREA=`Back wall – ${x0===TW?'left':'right'} open shelving`;
     // open shelving below
     for(const y of[3,17,32]) box(g,bw,T,14,x0,y-T,0,M.cab);
     box(g,bw,3,12,x0,0,0,M.black);
     box(g,bw,H,0.5,x0,0,0,M.cab);
     for(let x=x0+3;x<x0+bw-8;x+=9) box(g,7,7,10,x,17,2,mat(['#d8cbb4','#b9c4cc','#e2d9cf'][Math.round(x)%3]));
-    pullDown(g,x0,bw);
+    pullDown(g,x0,bw,x0===TW?'left':'right');
     label(g,'Open shelving',x0+bw/2,24,18);
   }
   return g;
@@ -288,9 +339,9 @@ function build(){
   anims=[];labels=[];root=new THREE.Group();scene.add(root);
   const {W,D,H}=dims;
   const fl=new THREE.Mesh(new THREE.PlaneGeometry(W+0.1,D+30),M.floor);
-  fl.rotation.x=-Math.PI/2;fl.position.set(W/2,0,(D+30)/2);fl.receiveShadow=true;root.add(fl);
-  const wall=(w,x,z,ry)=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(w,H),M.wall);p.position.set(x,H/2,z);p.rotation.y=ry;p.receiveShadow=true;root.add(p);};
-  wall(W,W/2,-0.5,0);wall(D+1,-0.5,D/2,Math.PI/2);wall(D+1,W+0.5,D/2,-Math.PI/2);
+  fl.rotation.x=-Math.PI/2;fl.position.set(W/2,0,(D+30)/2);fl.receiveShadow=true;fl.userData.area='Floor';root.add(fl);
+  const wall=(w,x,z,ry,nm)=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(w,H),M.wall);p.userData.area=nm;p.position.set(x,H/2,z);p.rotation.y=ry;p.receiveShadow=true;root.add(p);};
+  wall(W,W/2,-0.5,0,'Back wall');wall(D+1,-0.5,D/2,Math.PI/2,'Left wall');wall(D+1,W+0.5,D/2,-Math.PI/2,'Right wall');
   root.add(backWall());
   const L=D-24;
   const lg=sideL=sideUnit(L,true);lg.rotation.y=Math.PI/2;lg.position.set(0,0,D);root.add(lg);
@@ -316,14 +367,15 @@ function go(name,instant){
   const [p,t]=views()[name];
   document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===name));
   sideR.visible=name!=='left';sideL.visible=name!=='right';
-  const P=new THREE.Vector3(...p),Tg=new THREE.Vector3(...t);
+  const Tg=new THREE.Vector3(...t),P=new THREE.Vector3(...p);
+  if(cam.aspect<1)P.sub(Tg).multiplyScalar(Math.min(1.9,0.8/cam.aspect)).add(Tg);
   if(instant||matchMedia('(prefers-reduced-motion: reduce)').matches){cam.position.copy(P);ctl.target.copy(Tg);ctl.update();return;}
   tween={p0:cam.position.clone(),t0:ctl.target.clone(),P,Tg,s:performance.now()};
 }
 let cur='overview';
 document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>{cur=b.dataset.v;go(cur);}));
 $('labels').addEventListener('click',e=>{showLabels=!showLabels;e.currentTarget.setAttribute('aria-pressed',showLabels);labels.forEach(s=>s.visible=showLabels);});
-$('open').addEventListener('click',e=>{openT=openT?0:1;e.currentTarget.setAttribute('aria-pressed',!!openT);e.currentTarget.textContent=openT?'Close it all back up':'Open drawers, mirror & rods';});
+$('open').addEventListener('click',e=>{openT=openT?0:1;e.currentTarget.setAttribute('aria-pressed',!!openT);const b=e.currentTarget;b.querySelector('.long').textContent=openT?'Close it all back up':'Open drawers, mirror & rods';b.querySelector('.short').textContent=openT?'Close it up':'Open it up';});
 
 const fi=n=>`${Math.floor(n/12)} ft${n%12?' '+n%12+' in':''}`;
 function readDims(){
@@ -350,10 +402,120 @@ function loop(now){
   }
   ctl.update();renderer.render(scene,cam);requestAnimationFrame(loop);
 }
+// ---------- phone hint + zoom buttons ----------
+const touch=matchMedia('(pointer:coarse)').matches;
+const HINT=touch?'One finger spins · pinch to zoom':'Drag to spin · scroll to zoom';
+$('hint').textContent=HINT;
+if(touch)$('intro').innerHTML='Back wall, left side and right side. One finger spins it, pinch to zoom, two fingers slide it around. Tap <b>Add note</b> to pin a tagged note on any spot.';
+function dolly(f){
+  tween=null;const v=cam.position.clone().sub(ctl.target);
+  const l=Math.min(ctl.maxDistance,Math.max(ctl.minDistance,v.length()*f));
+  cam.position.copy(ctl.target).add(v.setLength(l));
+}
+$('zin').addEventListener('click',()=>dolly(0.75));
+$('zout').addEventListener('click',()=>dolly(1.33));
+
+// ---------- tagged notes ----------
+const KEY='thearp-closet-notes-v1';
+const TAGS=[['Change','#b4532a'],['Measure','#2f6f9f'],['To buy','#2e7d4f'],['Question','#7a4fa0'],['Keep as is','#6b645a']];
+const tagColor=t=>(TAGS.find(x=>x[0].toLowerCase()===String(t).toLowerCase())||[0,'#8a6d3b'])[1];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let notes=[];try{notes=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(notes))notes=[];}catch(e){notes=[];}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(notes));}catch(e){}};
+const pinG=new THREE.Group();scene.add(pinG);
+function pinSprite(n,color){
+  const cv=document.createElement('canvas');cv.width=cv.height=96;const cx=cv.getContext('2d');
+  cx.beginPath();cx.arc(48,48,42,0,7);cx.fillStyle=color;cx.fill();cx.lineWidth=7;cx.strokeStyle='#fff';cx.stroke();
+  cx.fillStyle='#fff';cx.font='700 44px Figtree, system-ui, sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(String(n),48,51);
+  const tx=new THREE.CanvasTexture(cv);tx.encoding=THREE.sRGBEncoding;
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,depthTest:false,transparent:true}));
+  s.renderOrder=20;s.scale.set(6,6,1);return s;
+}
+let filter='All',delArm=null;
+function render(){
+  while(pinG.children.length){const c=pinG.children.pop();c.material.map.dispose();c.material.dispose();}
+  notes.forEach(o=>{const s=pinSprite(o.n,tagColor(o.tag));s.position.fromArray(o.p);pinG.add(s);});
+  const tags=[...new Set(notes.map(o=>o.tag).filter(Boolean))];
+  if(filter!=='All'&&!tags.includes(filter))filter='All';
+  $('filter').innerHTML=notes.length?['All',...tags].map(t=>`<button data-f="${esc(t)}" aria-pressed="${t===filter}">${esc(t)}</button>`).join(''):'';
+  const shown=notes.filter(o=>filter==='All'||o.tag===filter);
+  $('list').innerHTML=shown.length?shown.map(o=>`<li><span class="num" style="background:${tagColor(o.tag)}">${o.n}</span><div><span class="area">${esc(o.area)}</span> ${o.tag?`<span class="tag" style="--tc:${tagColor(o.tag)}">${esc(o.tag)}</span>`:''}</div>
+<div class="txt">${esc(o.text||'')}</div>
+<div class="act"><button data-show="${o.id}">Show</button><button data-edit="${o.id}">Edit</button><button data-del="${o.id}">${delArm===o.id?'Tap again to delete':'Delete'}</button></div></li>`).join(''):'<li class="empty" style="border:0;padding:0;display:block">No notes yet.</li>';
+}
+$('filter').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){filter=b.dataset.f;render();}});
+$('list').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const id=b.dataset.show||b.dataset.edit||b.dataset.del,o=notes.find(x=>x.id===id);if(!o)return;
+  if(b.dataset.show){
+    sideL.visible=sideR.visible=true;cur='overview';
+    document.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed','false'));
+    const P=new THREE.Vector3().fromArray(o.p),c=new THREE.Vector3(dims.W/2,dims.H*0.55,dims.D+30);
+    tween={p0:cam.position.clone(),t0:ctl.target.clone(),P:P.clone().add(c.sub(P).setLength(60)),Tg:P,s:performance.now()};
+    $('stage').scrollIntoView({behavior:'smooth',block:'start'});
+  }else if(b.dataset.edit){openSheet(o);}
+  else{
+    if(delArm===id){notes=notes.filter(x=>x.id!==id);delArm=null;store();}else delArm=id;
+    render();
+  }
+});
+
+// note mode: tap a spot on the model
+let pinMode=false,down=null,draft=null,ntag='';
+function setPin(on){
+  pinMode=on;$('stage').classList.toggle('pin',on);$('addnote').setAttribute('aria-pressed',on);
+  $('hint').textContent=on?'Tap the spot for your note':HINT;
+}
+$('addnote').addEventListener('click',()=>setPin(!pinMode));
+$('add2').addEventListener('click',()=>{setPin(true);$('stage').scrollIntoView({behavior:'smooth',block:'start'});});
+const cvs=renderer.domElement,ray=new THREE.Raycaster();
+cvs.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY};});
+cvs.addEventListener('pointerup',e=>{
+  if(!pinMode||!down)return;
+  const moved=Math.hypot(e.clientX-down.x,e.clientY-down.y);down=null;
+  if(moved>8)return;
+  const r=cvs.getBoundingClientRect();
+  ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),cam);ray.camera=cam;
+  const seen=o=>{for(let p=o;p;p=p.parent)if(!p.visible)return false;return true;};
+  const hit=ray.intersectObject(root,true).find(h=>!h.object.isSprite&&seen(h.object));
+  if(!hit)return;
+  let area='';for(let p=hit.object;p&&!area;p=p.parent)area=p.userData.area||'';
+  setPin(false);
+  openSheet({id:null,area:area||'Closet',tag:'',text:'',p:hit.point.toArray().map(v=>+v.toFixed(2))});
+});
+function drawTags(){
+  $('ntags').innerHTML=TAGS.map(([t,c])=>`<button type="button" data-t="${t}" aria-pressed="${t===ntag}" style="${t===ntag?`background:${c};border-color:${c};color:#fff`:''}">${t}</button>`).join('');
+}
+$('ntags').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;ntag=ntag===b.dataset.t?'':b.dataset.t;$('ntag').value='';drawTags();});
+$('ntag').addEventListener('input',()=>{if($('ntag').value.trim()){ntag='';drawTags();}});
+function openSheet(o){
+  draft=o;$('sh').textContent=o.id?`Edit note ${o.n}`:'New note';
+  $('narea').value=o.area;$('ntext').value=o.text||'';
+  const preset=TAGS.some(t=>t[0]===o.tag);ntag=preset?o.tag:'';$('ntag').value=preset?'':(o.tag||'');
+  drawTags();$('sheet').classList.add('on');setTimeout(()=>$('ntext').focus(),50);
+}
+const closeSheet=()=>{$('sheet').classList.remove('on');draft=null;};
+$('ncancel').addEventListener('click',closeSheet);
+$('sheet').addEventListener('click',e=>{if(e.target===$('sheet'))closeSheet();});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(draft)closeSheet();else if(pinMode)setPin(false);}});
+$('nf').addEventListener('submit',e=>{
+  e.preventDefault();if(!draft)return;
+  const tag=$('ntag').value.trim()||ntag,area=$('narea').value.trim()||'Closet',text=$('ntext').value.trim();
+  if(draft.id){Object.assign(notes.find(x=>x.id===draft.id)||{},{tag,area,text});}
+  else notes.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),n:notes.reduce((m,x)=>Math.max(m,x.n),0)+1,area,tag,text,p:draft.p,at:new Date().toLocaleDateString()});
+  store();closeSheet();render();
+});
+$('copy').addEventListener('click',async e=>{
+  const b=e.currentTarget,txt=notes.length?'Thearp closet notes\n\n'+notes.map(o=>`${o.n}. ${o.area}${o.tag?` [${o.tag}]`:''}${o.text?`: ${o.text}`:''}`).join('\n'):'No notes yet.';
+  let ok=false;try{await navigator.clipboard.writeText(txt);ok=true;}catch(err){
+    const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();try{ok=document.execCommand('copy');}catch(x){}t.remove();}
+  b.textContent=ok?'Copied':'Copy failed';setTimeout(()=>b.textContent='Copy all notes',2000);
+});
+render();
+
 const start=()=>{readDims();build();size();go('overview',true);$('load').remove();requestAnimationFrame(loop);};
 (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(start,start);
 }
 </script>
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
