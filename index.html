@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thearp closet 3D model</title>
+<meta name="claude:search" content="An interactive 3D model of a U-shaped walk-in closet built from hand sketches of its back, left and right walls. Spin, zoom and jump between wall views, open the drawers, pull-out mirror and pull-down rods, and resize the room with sliders. Looks like a closet-design planner or room configurator with white cabinetry and labelled parts.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f5f1,#17181a);--ink:light-dark(#1d1c1a,#ecebe8);--mut:light-dark(#5f5a53,#a8a49d);--line:light-dark(#ddd7cd,#33353a);--card:light-dark(#ffffff,#202226);--acc:#9a6b3f;--acc2:light-dark(#7a5230,#d6a473)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+header{padding:20px clamp(16px,3vw,32px) 12px;max-width:1400px;margin:auto}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.05;margin:0 0 6px;font-weight:700}
+header p{margin:0;color:var(--mut);max-width:70ch}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;padding:8px clamp(16px,3vw,32px) 32px;max-width:1400px;margin:auto}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+#stage{position:relative;border-radius:14px;overflow:hidden;background:#e9e4dc;min-height:min(72vh,720px);height:min(72vh,720px)}
+#view{position:absolute;inset:0}#view canvas{display:block;width:100%;height:100%;touch-action:none}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:#5f5a53;font-weight:600}
+.bar{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.top{position:absolute;left:12px;top:12px;font-size:13px;color:#4a463f;background:#ffffffcc;padding:6px 10px;border-radius:8px}
+button{font:600 15px Figtree,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #cfc7ba;background:#fff;color:#1d1c1a;cursor:pointer}
+button[aria-pressed=true]{background:#1d1c1a;color:#fff;border-color:#1d1c1a}
+button.acc{background:var(--acc);border-color:var(--acc);color:#fff}
+button.acc[aria-pressed=true]{background:#5d3f22;border-color:#5d3f22}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.sp{flex:1}
+aside{display:flex;flex-direction:column;gap:16px}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+h2{font-size:19px;margin:0 0 8px;line-height:1.2}
+h3{font-size:15px;margin:12px 0 4px;color:var(--acc2)}
+ul{margin:0;padding-left:18px}li{margin:2px 0}
+label{display:flex;justify-content:space-between;font-weight:600;font-size:15px;margin-top:10px}
+label span{color:var(--mut);font-weight:400}
+input[type=range]{width:100%;height:32px;accent-color:var(--acc)}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+a{color:var(--acc2)}
+</style>
+</head>
+<body>
+<header>
+<h1>Thearp closet, in 3D</h1>
+<p>Built from your three sketches: back wall, left side and right side. Drag to spin it, scroll or pinch to zoom, right-drag to slide around.</p>
+</header>
+<main>
+<div id="stage">
+  <div id="view"></div>
+  <div id="load">Loading the 3D model…</div>
+  <div class="top">Drag to spin · scroll to zoom</div>
+  <div class="bar">
+    <button data-v="overview" aria-pressed="true">Overview</button>
+    <button data-v="back">Back wall</button>
+    <button data-v="left">Left side</button>
+    <button data-v="right">Right side</button>
+    <span class="sp"></span>
+    <button id="labels" aria-pressed="true">Labels</button>
+    <button id="open" class="acc" aria-pressed="false">Open drawers, mirror &amp; rods</button>
+  </div>
+</div>
+<aside>
+  <section class="card">
+    <h2>What's on each wall</h2>
+    <h3>Back wall</h3>
+    <ul>
+      <li>Boot &amp; shoe towers, floor to ceiling, at both ends (tall open cubbies for boots, short shelves for shoes)</li>
+      <li>Two pull-down hanging rods up high, one each side</li>
+      <li>Pull-out sliding mirror in the middle, with storage above and below</li>
+      <li>Open shelving underneath the hanging</li>
+    </ul>
+    <h3>Left side</h3>
+    <ul>
+      <li>Cabinets across the top</li>
+      <li>Two hang bars, one per section</li>
+      <li>Drawers in each section: skinny, skinny, deep</li>
+    </ul>
+    <h3>Right side</h3>
+    <ul>
+      <li>Cabinets across the top</li>
+      <li>One long hang bar</li>
+      <li>Two deep drawers in each section</li>
+    </ul>
+  </section>
+  <section class="card">
+    <h2>Room size</h2>
+    <label for="w">Back wall width <span id="wv"></span></label>
+    <input type="range" id="w" min="72" max="156" step="6" value="96">
+    <label for="d">Side wall depth <span id="dv"></span></label>
+    <input type="range" id="d" min="60" max="132" step="6" value="72">
+    <label for="h">Ceiling height <span id="hv"></span></label>
+    <input type="range" id="h" min="84" max="120" step="6" value="96">
+    <p class="note">Set to your 6 × 8 closet: the back wall is 8 ft wide and the side walls are 6 ft deep. The ceiling is assumed at 8 ft. Cabinet and drawer sizes are standard closet sizes, not measured. Move the sliders and everything resizes.</p>
+  </section>
+  <section class="card">
+    <h2>Products shown</h2>
+    <ul>
+      <li>Pull-down closet rods, 2-pack, adjustable 26–35 in (back wall)</li>
+      <li>Sliding pull-out closet mirror, 47 × 12 in (back wall center)</li>
+    </ul>
+    <p class="note">At 8 ft wide, the boot towers are slimmed to 15 in so each back-wall hanging space is 27 in, inside the rods' 26–35 in range.</p>
+  </section>
+</aside>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const view=$('view');
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputEncoding=THREE.sRGBEncoding;
+view.appendChild(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color('#e9e4dc');
+const cam=new THREE.PerspectiveCamera(52,1,1,3000);
+const ctl=new THREE.OrbitControls(cam,renderer.domElement);
+ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI*0.49;ctl.minDistance=20;ctl.maxDistance=600;
+scene.add(new THREE.HemisphereLight(0xffffff,0xb8a68f,0.7));
+scene.add(new THREE.AmbientLight(0xffffff,0.15));
+const sun=new THREE.DirectionalLight(0xffffff,0.55);
+sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-220,right:220,top:220,bottom:-220,near:1,far:900});
+sun.shadow.bias=-0.0005;
+scene.add(sun,sun.target);
+const lamp=new THREE.PointLight(0xfff3e0,0.35,400);scene.add(lamp);
+
+const mat=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.7},o));
+const M={
+  cab:mat('#f1ede6'),front:mat('#fbf9f5',{roughness:.5}),
+  wall:mat('#dcd6cc',{roughness:.95}),floor:mat('#a8805a',{roughness:.8}),
+  chrome:mat('#d4d8db',{metalness:.85,roughness:.25}),black:mat('#26272a',{roughness:.5}),
+  mirror:mat('#a9c4d1',{metalness:.2,roughness:.1,emissive:'#4d6a78',emissiveIntensity:.3}),silver:mat('#9ea4a8',{metalness:.6,roughness:.35}),boot:mat('#5a3b26'),shoe:mat('#3a3a3d')
+};
+const CL=['#6d7f96','#c9b8a3','#2f3a4a','#8e4b4b','#e8e2d6','#4c6b5c','#b79a6e','#1f2328','#a7a9ad','#7a5a7d'];
+const GM=CL.map(c=>mat(c,{roughness:.9}));
+
+let sideL,sideR,root,anims=[],labels=[],dims={W:96,D:72,H:96},openE=0,openT=0,showLabels=true;
+const T=0.75;
+
+function box(g,w,h,d,x,y,z,m){
+  const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
+  b.position.set(x+w/2,y+h/2,z+d/2);b.castShadow=b.receiveShadow=true;g.add(b);return b;
+}
+function rodX(g,len,x,y,z,r,m){
+  const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,16),m||M.chrome);
+  c.rotation.z=Math.PI/2;c.position.set(x+len/2,y,z);c.castShadow=true;g.add(c);return c;
+}
+function label(g,text,x,y,z){
+  const cv=document.createElement('canvas'),cx=cv.getContext('2d');
+  const f='600 44px Figtree, system-ui, sans-serif';cx.font=f;
+  const w=Math.ceil(cx.measureText(text).width)+48;cv.width=w;cv.height=80;
+  cx.font=f;cx.fillStyle='rgba(29,28,26,.88)';
+  const r=18;cx.beginPath();cx.moveTo(r,0);cx.arcTo(w,0,w,80,r);cx.arcTo(w,80,0,80,r);cx.arcTo(0,80,0,0,r);cx.arcTo(0,0,w,0,r);cx.fill();
+  cx.fillStyle='#fff';cx.textBaseline='middle';cx.fillText(text,24,42);
+  const tx=new THREE.CanvasTexture(cv);tx.encoding=THREE.sRGBEncoding;
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,depthTest:false,transparent:true}));
+  s.renderOrder=10;s.scale.set(w/80*5,5,1);s.position.set(x,y,z);s.visible=showLabels;
+  g.add(s);labels.push(s);return s;
+}
+// clothes hanging along a rod that runs along x, centered at z, from rod height y
+function clothes(g,x0,x1,y,z,seed){
+  for(let x=x0+2,i=seed;x<x1-1.5;x+=2.6,i++){
+    const len=[30,34,26,38,30,42][i%6];
+    box(g,1.4,len,17,x,y-1.5-len,z-8.5,GM[(i*7)%GM.length]);
+  }
+}
+
+function sideUnit(L,left){
+  const g=new THREE.Group(),H=dims.H,DP=24,CD=14,BT=32,CB=H-24,n=2,sw=L/n;
+  // end + section panels
+  for(let i=0;i<=n;i++){
+    const px=Math.min(Math.max(i*sw-T/2,0),L-T);
+    if(i===0||i===n||left) box(g,T,H,DP,px,0,0,M.cab);
+    else {box(g,T,BT,DP,px,0,0,M.cab);box(g,T,H-CB,CD,px,CB,0,M.cab);}
+  }
+  box(g,L,T,DP,0,BT-T,0,M.cab);            // drawer bank top
+  box(g,L,3,DP-3,0,0,0,M.black);           // toe kick
+  box(g,L,T,CD,0,CB,0,M.cab);              // cabinet bottom
+  box(g,L,T,CD,0,H-T,0,M.cab);             // cabinet top
+  box(g,L,H,0.5,0,0,0,M.cab);              // back panel
+  const heights=left?[14,7.5,7.5]:[14.5,14.5];
+  for(let s=0;s<n;s++){
+    const x0=s*sw+(s?T/2:T),x1=(s+1)*sw-(s<n-1?T/2:T),w=x1-x0;
+    // drawers
+    let y=3;
+    heights.forEach((h,k)=>{
+      const d=new THREE.Group();g.add(d);
+      box(d,w-0.4,h-0.35,T,x0+0.2,y+0.15,DP-T,M.front);
+      box(d,w-2,h-2.5,DP-3,x0+1,y+0.8,1.5,M.cab);
+      rodX(d,Math.min(10,w*0.4),x0+w/2-Math.min(10,w*0.4)/2,y+h/2,DP+0.9,0.3);
+      const z0=d.position.z;anims.push(e=>d.position.z=z0+e*(15-k*1.5));
+      y+=h;
+    });
+    // cabinet doors (pairs)
+    const dw=w/2;
+    for(let k=0;k<2;k++){
+      box(g,dw-0.3,H-CB-T-0.6,T,x0+k*dw+0.15,CB+T/2+0.3,CD,M.front);
+      const hx=x0+k*dw+(k?2:dw-2.6);
+      box(g,0.5,5,0.6,hx,CB+2,CD+T,M.chrome);
+    }
+    if(left){rodX(g,w,x0,CB-3,12,0.6);clothes(g,x0,x1,CB-3,12,s*3+1);}
+  }
+  if(!left){rodX(g,L-2*T,T,CB-3,12,0.6);clothes(g,T,L-T,CB-3,12,5);}
+  // labels
+  label(g,'Cabinets',L/2,CB+(H-CB)/2,CD+4);
+  if(left){
+    label(g,'Hang bar',sw/2,CB-8,20);label(g,'Hang bar',sw*1.5,CB-8,20);
+    label(g,'Skinny drawers',sw/2,BT-4,DP+5);label(g,'Deep drawer',sw/2,9,DP+5);
+    label(g,'Skinny drawers',sw*1.5,BT-4,DP+5);label(g,'Deep drawer',sw*1.5,9,DP+5);
+  }else{
+    label(g,'Long hang bar',L/2,CB-8,20);
+    label(g,'Deep drawers',sw/2,BT/2,DP+5);label(g,'Deep drawers',sw*1.5,BT/2,DP+5);
+  }
+  return g;
+}
+
+function tower(g,x,tw,flip){
+  const H=dims.H,DP=24;
+  box(g,T,H,DP,x,0,0,M.cab);box(g,T,H,DP,x+tw-T,0,0,M.cab);
+  box(g,tw,H,0.5,x,0,0,M.cab);box(g,tw-2*T,3,DP-2,x+T,0,0,M.black);
+  const seq=[18,9,9,18,9,9,18,9,9,18];let y=3;
+  box(g,tw-2*T,T,DP,x+T,y-T,0,M.cab);
+  for(const h of seq){
+    if(y+h>H-T) break;
+    const ny=y+h;
+    if(h>12){ // pair of boots
+      const bh=Math.min(h-3,15);
+      box(g,3.5,bh,9,x+tw/2-4.5,y,6,M.boot);box(g,3.5,bh,9,x+tw/2+1,y,6,M.boot);
+    }else if(((y|0)%3)!==1){
+      box(g,3.4,3,9.5,x+tw/2-4.2,y,7,M.shoe);box(g,3.4,3,9.5,x+tw/2+0.8,y,7,M.shoe);
+    }
+    box(g,tw-2*T,T,DP,x+T,ny-T,0,M.cab);y=ny;
+  }
+  box(g,tw,T,DP,x,H-T,0,M.cab);
+  label(g,'Boot & shoe tower',x+tw/2,H-10,DP+4);
+}
+
+function pullDown(g,x0,w){
+  const H=dims.H,pz=4,py=H-28,len=22;
+  const piv=new THREE.Group();piv.position.set(x0+w/2,py,pz);g.add(piv);
+  // wall housings (black, like the product)
+  box(g,2.5,14,4,x0+0.2,py-4,1,M.black);box(g,2.5,14,4,x0+w-2.7,py-4,1,M.black);
+  const arm=new THREE.CylinderGeometry(0.45,0.45,len,10);
+  for(const s of[-1,1]){const a=new THREE.Mesh(arm,M.chrome);a.position.set(s*(w/2-1.5),len/2,0);a.castShadow=true;piv.add(a);}
+  const bar=rodX(piv,w-3,-(w-3)/2,len,0,0.6);
+  const hang=new THREE.Group();hang.position.set(0,len,0);piv.add(hang);
+  clothes(hang,-(w-3)/2,(w-3)/2,0,0,Math.round(x0));
+  const a0=Math.atan2(12.6,18),a1=Math.atan2(21,-6);
+  anims.push(e=>{const a=a0+(a1-a0)*e;piv.rotation.x=a;hang.rotation.x=-a;});
+  label(g,'Pull-down rod',x0+w/2,H-4,22);
+}
+
+function backWall(){
+  const g=new THREE.Group(),{W,H}=dims,MB=12,TW=Math.max(12,Math.min(18,(W-MB-54)/2));
+  tower(g,0,TW);tower(g,W-TW,TW);
+  const mx=W/2-MB/2,bw=(W-2*TW-MB)/2;
+  // mirror bay side panels
+  box(g,T,H,24,mx,0,0,M.cab);box(g,T,H,24,mx+MB-T,0,0,M.cab);
+  box(g,MB,H,0.5,mx,0,0,M.cab);
+  for(const y of[3,15,H-18,H-9,H-T]) box(g,MB-2*T,T,24,mx+T,y-T,0,M.cab);
+  box(g,MB-2*T,3,22,mx+T,0,0,M.black);
+  // mirror on slide
+  const mg=new THREE.Group();mg.position.set(W/2,30+47/2,12);g.add(mg);
+  const fr=new THREE.Mesh(new THREE.BoxGeometry(1.2,48,21),M.silver);fr.castShadow=true;mg.add(fr);
+  for(const s of[-1,1]){const m=new THREE.Mesh(new THREE.BoxGeometry(0.1,46,19),M.mirror);m.position.x=s*0.62;mg.add(m);}
+  box(g,8,1,22,W/2-4,30+48,1,M.chrome); // track
+  anims.push(e=>{const a=Math.min(1,e*1.6),b=Math.max(0,e*1.6-0.6)/1;mg.position.z=12+a*18;mg.rotation.y=Math.min(1,b)*Math.PI/2;});
+  label(g,'Pull-out mirror',W/2,30+47/2,36);
+  // hanging bays
+  for(const x0 of[TW,mx+MB]){
+    // open shelving below
+    for(const y of[3,17,32]) box(g,bw,T,14,x0,y-T,0,M.cab);
+    box(g,bw,3,12,x0,0,0,M.black);
+    box(g,bw,H,0.5,x0,0,0,M.cab);
+    for(let x=x0+3;x<x0+bw-8;x+=9) box(g,7,7,10,x,17,2,mat(['#d8cbb4','#b9c4cc','#e2d9cf'][Math.round(x)%3]));
+    pullDown(g,x0,bw);
+    label(g,'Open shelving',x0+bw/2,24,18);
+  }
+  return g;
+}
+
+function build(){
+  if(root){scene.remove(root);root.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&o.material.map)o.material.map.dispose();});}
+  anims=[];labels=[];root=new THREE.Group();scene.add(root);
+  const {W,D,H}=dims;
+  const fl=new THREE.Mesh(new THREE.PlaneGeometry(W+0.1,D+30),M.floor);
+  fl.rotation.x=-Math.PI/2;fl.position.set(W/2,0,(D+30)/2);fl.receiveShadow=true;root.add(fl);
+  const wall=(w,x,z,ry)=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(w,H),M.wall);p.position.set(x,H/2,z);p.rotation.y=ry;p.receiveShadow=true;root.add(p);};
+  wall(W,W/2,-0.5,0);wall(D+1,-0.5,D/2,Math.PI/2);wall(D+1,W+0.5,D/2,-Math.PI/2);
+  root.add(backWall());
+  const L=D-24;
+  const lg=sideL=sideUnit(L,true);lg.rotation.y=Math.PI/2;lg.position.set(0,0,D);root.add(lg);
+  const rg=sideR=sideUnit(L,false);rg.rotation.y=-Math.PI/2;rg.position.set(W,0,24);root.add(rg);
+  sun.position.set(W*0.75,H*2.2,D*1.8);sun.target.position.set(W/2,0,D/2);
+  lamp.position.set(W/2,H-6,D/2);
+  anims.forEach(f=>f(ease(openE)));
+}
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+
+// camera views
+let tween=null;
+function views(){
+  const {W,D,H}=dims,mid=(D+24)/2;
+  return{
+    overview:[[W*0.85,H*1.35,D+W*1.05],[W/2,H*0.4,D*0.35]],
+    back:[[W/2,H*0.55,D+W*0.55],[W/2,H*0.5,0]],
+    left:[[W+40,H*0.5,mid],[0,H*0.48,mid]],
+    right:[[-40,H*0.5,mid],[W,H*0.48,mid]]
+  };
+}
+function go(name,instant){
+  const [p,t]=views()[name];
+  document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===name));
+  sideR.visible=name!=='left';sideL.visible=name!=='right';
+  const P=new THREE.Vector3(...p),Tg=new THREE.Vector3(...t);
+  if(instant||matchMedia('(prefers-reduced-motion: reduce)').matches){cam.position.copy(P);ctl.target.copy(Tg);ctl.update();return;}
+  tween={p0:cam.position.clone(),t0:ctl.target.clone(),P,Tg,s:performance.now()};
+}
+let cur='overview';
+document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>{cur=b.dataset.v;go(cur);}));
+$('labels').addEventListener('click',e=>{showLabels=!showLabels;e.currentTarget.setAttribute('aria-pressed',showLabels);labels.forEach(s=>s.visible=showLabels);});
+$('open').addEventListener('click',e=>{openT=openT?0:1;e.currentTarget.setAttribute('aria-pressed',!!openT);e.currentTarget.textContent=openT?'Close it all back up':'Open drawers, mirror & rods';});
+
+const fi=n=>`${Math.floor(n/12)} ft${n%12?' '+n%12+' in':''}`;
+function readDims(){
+  dims={W:+$('w').value,D:+$('d').value,H:+$('h').value};
+  $('wv').textContent=fi(dims.W);$('dv').textContent=fi(dims.D);$('hv').textContent=fi(dims.H);
+}
+let rb;
+for(const id of['w','d','h']) $(id).addEventListener('input',()=>{readDims();clearTimeout(rb);rb=setTimeout(()=>{build();go(cur,true);},60);});
+
+function size(){const r=view.getBoundingClientRect();renderer.setSize(r.width,r.height,false);cam.aspect=r.width/Math.max(1,r.height);cam.updateProjectionMatrix();}
+const ro=new ResizeObserver(size);ro.observe(view);
+
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(0.05,(now-last)/1000);last=now;
+  if(openE!==openT){
+    const step=dt/1.1;openE=openT>openE?Math.min(openT,openE+step):Math.max(openT,openE-step);
+    const e=ease(openE);anims.forEach(f=>f(e));
+  }
+  if(tween){
+    let k=Math.min(1,(now-tween.s)/800);const e=ease(k);
+    cam.position.lerpVectors(tween.p0,tween.P,e);ctl.target.lerpVectors(tween.t0,tween.Tg,e);
+    if(k>=1)tween=null;
+  }
+  ctl.update();renderer.render(scene,cam);requestAnimationFrame(loop);
+}
+const start=()=>{readDims();build();size();go('overview',true);$('load').remove();requestAnimationFrame(loop);};
+(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(start,start);
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
