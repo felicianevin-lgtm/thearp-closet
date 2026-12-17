@@ -85,6 +85,7 @@ a{color:var(--acc2)}
     <span class="sp"></span>
     <button id="addnote" aria-pressed="false">Add note</button>
     <button id="labels">Hide labels</button>
+    <button id="decor">Hide clothes</button>
     <button id="open" class="acc" aria-pressed="false"><span class="long">Open drawers, mirror &amp; rods</span><span class="short">Open it up</span></button>
   </div>
 </div>
@@ -174,7 +175,7 @@ scene.add(new THREE.AmbientLight(0xffffff,0.15));
 const sun=new THREE.DirectionalLight(0xffffff,0.55);
 sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
 Object.assign(sun.shadow.camera,{left:-220,right:220,top:220,bottom:-220,near:1,far:900});
-sun.shadow.bias=-0.0005;
+sun.shadow.bias=-0.0005;sun.shadow.normalBias=0.2;
 scene.add(sun,sun.target);
 const lamp=new THREE.PointLight(0xfff3e0,0.35,400);scene.add(lamp);
 
@@ -213,7 +214,15 @@ function label(g,text,x,y,z){
   g.add(s);labels.push(s);return s;
 }
 // clothes hanging along a rod that runs along x, centered at z, from rod height y
-function clothes(g,x0,x1,y,z,seed){
+// ---- clothes and accessories live in "decor" groups so they can be hidden ----
+let showDecor=true;
+function decoG(g){const d=new THREE.Group();d.userData.decor=true;d.visible=showDecor;g.add(d);return d;}
+function clothes(g,...a){return clothes0(decoG(g),...a);}
+function basket(g,...a){return basket0(decoG(g),...a);}
+function purse(g,...a){return purse0(decoG(g),...a);}
+function boots(g,...a){return boots0(decoG(g),...a);}
+function shoePair(g,...a){return shoePair0(decoG(g),...a);}
+function clothes0(g,x0,x1,y,z,seed){
   for(let x=x0+2,i=seed;x<x1-1.5;x+=2.6,i++){
     const len=[30,34,26,38,30,42][i%6];
     box(g,1.4,len,17,x,y-1.5-len,z-8.5,GM[(i*7)%GM.length]);
@@ -231,7 +240,7 @@ function sideUnit(L,left){
     else {box(g,T,BT,DP,px,0,0,M.cab);box(g,T,H-CB,CD,px,CB,0,M.cab);}
   }
   box(g,L,T,DP,0,BT-T,0,M.cab);AREA=side+' – drawers';
-  box(g,L,3,DP-3,0,0,0,M.black);
+  box(g,L-2*T-0.1,2.2,DP-3,T+0.05,0.01,0.05,M.black); // toe kick, inset so no faces overlap
   AREA=side+' – cabinets';box(g,L,T,CD,0,CB,0,M.cab);
   box(g,L,T,CD,0,H-T,0,M.cab);
   AREA=side+' – wall panel';box(g,L,H,0.5,0,0,0,M.cab);
@@ -308,7 +317,7 @@ function basketMats(){
   return BM;
 }
 // kind: 'woven' (seagrass basket with striped liner), 'fabric' (linen bin with leather handle), 'oat' (oatmeal linen bin)
-function basket(g,w,h,d,x,y,z,kind){
+function basket0(g,w,h,d,x,y,z,kind){
   const B=basketMats(),f=z+d;
   if(kind==='woven'){
     box(g,w,h,d,x,y,z,B.weave);
@@ -329,7 +338,7 @@ function basket(g,w,h,d,x,y,z,kind){
 }
 
 // ---- display pieces for the bookshelf tops ----
-function purse(g,x,y,z,c){
+function purse0(g,x,y,z,c){
   const m=mat(c),dk=mat('#3b2a1e'),gold=new THREE.MeshStandardMaterial({color:'#c9a24a',metalness:.7,roughness:.3});
   box(g,5.4,4.6,2.6,x,y,z,m);                                   // body
   box(g,5.5,1.9,0.2,x-0.05,y+2.8,z+2.6,m);                      // front flap
@@ -338,7 +347,7 @@ function purse(g,x,y,z,c){
   const h=new THREE.Mesh(new THREE.TorusGeometry(1.9,0.16,8,20,Math.PI),m);
   h.position.set(x+2.7,y+4.6,z+1.3);h.castShadow=true;h.userData.area=AREA;g.add(h); // handle
 }
-function boots(g,x,y,z,c){
+function boots0(g,x,y,z,c){
   const m=mat(c,{roughness:.45}),sole=mat('#1c1714');
   for(let k=0;k<2;k++){
     const bx=x+k*3.2;
@@ -350,27 +359,43 @@ function boots(g,x,y,z,c){
   }
 }
 
-function shoePair(g,x,y,z,kind,c){
-  const m=mat(c,{roughness:.5}),sole=mat(kind==='sandal'?'#c8a77e':'#1f1a17');
-  for(let k=0;k<2;k++){
-    const sx=x+k*3.2;
-    if(kind==='sandal'){
-      box(g,2.7,0.5,9,sx,y,z,sole);                                // footbed
-      for(const sz of[1.6,4.2]) box(g,2.8,0.9,0.6,sx-0.05,y+0.5,z+9-sz,m); // straps
-      box(g,2.8,1.2,0.5,sx-0.05,y+0.5,z+0.6,m);                    // heel strap
-    }else if(kind==='sneaker'){
-      box(g,2.8,0.7,9.2,sx,y,z,mat('#f2f0ea'));                    // sole
-      box(g,2.6,2.6,7.6,sx+0.1,y+0.7,z+0.2,m);                     // upper
-      box(g,2.4,1.2,1.6,sx+0.2,y+0.7,z+7.8,m);                     // toe
-      box(g,1.2,0.1,3,sx+0.7,y+3.31,z+3.4,mat('#ffffff'));         // laces
-    }else{                                                          // pump
-      box(g,2.5,0.3,8.4,sx+0.1,y+1.6,z+0.4,sole);                  // raised insole line
-      box(g,2.6,1.6,4.6,sx,y,z+4.4,m);                             // front of shoe
-      box(g,2.4,2.4,2.4,sx+0.1,y,z+0.2,m);                         // back of shoe
-      box(g,0.6,2.2,0.6,sx+1,y,z+0.2,sole);                        // heel
+// side-profile shape (X = toe direction, Y = up), extruded across the shoe's width, with rounded edges
+function prof(g,pts,w,m,x,y,z){
+  const s=new THREE.Shape();s.moveTo(pts[0][0],pts[0][1]);
+  for(const p of pts.slice(1)) p.length===4?s.quadraticCurveTo(p[0],p[1],p[2],p[3]):s.lineTo(p[0],p[1]);
+  const b=Math.min(0.35,w*0.14);
+  const geo=new THREE.ExtrudeGeometry(s,{depth:w-2*b,bevelEnabled:true,bevelThickness:b,bevelSize:b*0.7,bevelSegments:4,curveSegments:14});
+  const me=new THREE.Mesh(geo,m);me.rotation.y=-Math.PI/2;me.position.set(x+w-b,y,z);
+  me.castShadow=me.receiveShadow=true;me.userData.area=AREA;g.add(me);return me;
+}
+function shoe(g,x,y,z,kind,c){
+  const m=mat(c,{roughness:kind==='pump'?.35:.6});
+  if(kind==='pump'){
+    prof(g,[[0.3,3.0],[0.2,5.0],[2.0,5.0,3.6,3.1],[5.0,2.6,6.2,2.5],[8.6,2.0,9.2,0.6],[9.4,0.0,8.4,0.0],[6.0,0.0],[3.8,0.2,1.0,2.9],[0.3,3.0]],2.7,m,x,y,z);
+    const lin=mat('#e9dccb');prof(g,[[0.6,4.3],[2.0,4.4,3.4,3.3],[4.6,2.9,5.6,2.8],[4.0,2.6,1.2,3.4],[0.6,4.3]],2.0,lin,x+0.35,y+0.02,z); // lining in the opening
+    const h=new THREE.Mesh(new THREE.CylinderGeometry(0.32,0.13,3.0,12),mat('#141210',{roughness:.3}));
+    h.position.set(x+1.35,y+1.5,z+0.75);h.castShadow=true;h.userData.area=AREA;g.add(h);                       // stiletto heel
+  }else if(kind==='sneaker'){
+    prof(g,[[0,0.25],[0,0,0.6,0],[9.2,0],[10,0,10,0.7],[10,1.2,9.4,1.2],[0.4,1.2],[0,1.2,0,0.25]],3.2,mat('#f4f2ec'),x,y,z);       // sole
+    prof(g,[[0.4,1.15],[0.2,3.9],[0.6,4.5,1.8,4.1],[2.6,3.7,3.4,3.6],[5.6,3.4],[7.8,2.6,9.0,1.9],[9.8,1.4,9.4,1.15],[0.4,1.15]],3.0,m,x+0.1,y,z); // upper
+    const lace=mat('#ffffff');
+    for(let k=0;k<4;k++){const t=k/3,lz=5.7+t*2.3,ly=3.42-t*0.95;const l=new THREE.Mesh(new THREE.BoxGeometry(1.5,0.14,0.3),lace);
+      l.position.set(x+1.6,y+ly+0.06,z+lz);l.rotation.x=0.38;l.userData.area=AREA;g.add(l);}
+  }else{                                                                                                   // sandal
+    const s=new THREE.Shape();s.moveTo(1.45,0);
+    s.quadraticCurveTo(0.3,0,0.4,2.5);s.quadraticCurveTo(0.5,4.5,0.1,6.2);s.quadraticCurveTo(-0.1,9.4,1.6,9.4);
+    s.quadraticCurveTo(3.0,9.4,2.9,6.4);s.quadraticCurveTo(2.7,4.3,2.6,2.5);s.quadraticCurveTo(2.6,0,1.45,0);
+    const fb=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:0.5,bevelEnabled:true,bevelThickness:.08,bevelSize:.08,bevelSegments:2,curveSegments:14}),mat('#c8a77e',{roughness:.8}));
+    fb.rotation.x=Math.PI/2;fb.position.set(x,y+0.55,z);fb.castShadow=fb.receiveShadow=true;fb.userData.area=AREA;g.add(fb);   // footbed
+    for(const [sz,r] of[[7.0,1.5],[8.3,1.35],[1.3,1.3]]){
+      const st=new THREE.Mesh(new THREE.TorusGeometry(r,0.16,8,20,Math.PI),m);st.scale.y=0.75;
+      st.position.set(x+1.45,y+0.55,z+sz);st.castShadow=true;st.userData.area=AREA;g.add(st);                // straps
     }
+    const bk=new THREE.Mesh(new THREE.BoxGeometry(0.15,0.45,0.35),new THREE.MeshStandardMaterial({color:'#c9a24a',metalness:.7,roughness:.3}));
+    bk.position.set(x+0.2,y+1.2,z+1.3);bk.userData.area=AREA;g.add(bk);                                    // buckle
   }
 }
+function shoePair0(g,x,y,z,kind,c){shoe(g,x,y,z,kind,c);shoe(g,x+3.5,y,z+0.4,kind,c);}
 
 function tower(g,x,tw,nm){
   const H=dims.H,DP=UD,BT=32;AREA=`Back wall – ${nm} bookshelf`;
@@ -388,11 +413,11 @@ function tower(g,x,tw,nm){
       if(L){boots(g,ix+0.4,y,4,'#2d2724');purse(g,ix+iw-5.8,y,6,'#b07a45');}
       else{purse(g,ix+0.4,y,6,'#c99a8f');boots(g,ix+iw-6.4,y,4,'#7a4a2a');}
       AREA=`Back wall – ${nm} bookshelf`;continue;} // a big item up top
-    const room=gap-T-1.5;let bx=x+T+0.8;const end=x+tw-T-0.8-(i%3===1?tw*0.35:0);
+    const bk=decoG(g),room=gap-T-1.5;let bx=x+T+0.8;const end=x+tw-T-0.8-(i%3===1?tw*0.35:0);
     while(bx<end-1.2){
       const w=0.9+rnd()*0.9,h=Math.min(room,6.5+rnd()*3.5);
       if(bx+w>end)break;
-      box(g,w,h,8,bx,y,DP-10,GM[Math.floor(rnd()*GM.length)]);bx+=w+0.08;
+      box(bk,w,h,8,bx,y,DP-10,GM[Math.floor(rnd()*GM.length)]);bx+=w+0.08;
     }
   }
   box(g,tw,T,DP,x,H-T,0,M.cab);
@@ -432,7 +457,7 @@ function backWall(){
   for(const [x0,bw,nm] of bays){
     AREA=`Back wall – ${nm} open shelving`;
     for(const y of[3,17,32]) box(g,bw,T,14,x0,y-T,0,M.cab);
-    box(g,bw,3,12,x0,0,0,M.black);
+    box(g,bw-0.1,2.2,12,x0+0.05,0.01,0.05,M.black);
     box(g,bw,H,0.5,x0,0,0,M.cab);
     {const L=nm==='left';                // shoes and sandals on the open shelves
       AREA=`Back wall – ${nm} shoes`;
@@ -485,6 +510,7 @@ function go(name,instant){
 }
 let cur='overview';
 document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>{cur=b.dataset.v;go(cur);}));
+$('decor').addEventListener('click',e=>{showDecor=!showDecor;e.currentTarget.textContent=showDecor?'Hide clothes':'Show clothes';root.traverse(o=>{if(o.userData.decor)o.visible=showDecor;});});
 $('labels').addEventListener('click',e=>{showLabels=!showLabels;e.currentTarget.textContent=showLabels?'Hide labels':'Show labels';labels.forEach(s=>s.visible=showLabels);});
 $('open').addEventListener('click',e=>{openT=openT?0:1;e.currentTarget.setAttribute('aria-pressed',!!openT);const b=e.currentTarget;b.querySelector('.long').textContent=openT?'Close it all back up':'Open drawers, mirror & rods';b.querySelector('.short').textContent=openT?'Close it up':'Open it up';});
 
