@@ -102,7 +102,7 @@ a{color:var(--acc2)}
     <h3>Back wall</h3>
     <ul>
       <li>Floor-to-ceiling open bookshelves at both ends, with evenly spaced shelves all the way down</li>
-      <li>A narrow pull-down rod on each side of the mirror (18 in openings), so she can pull dresses down to reach them</li>
+      <li>A narrow pull-down rod on each side of the mirror (20½ in openings), so she can pull dresses down to reach them</li>
       <li>Pull-out sliding mirror stored edge-on in a slim 3 in slot, centered on the back wall</li>
       <li>Open shelving underneath the hanging</li>
     </ul>
@@ -128,12 +128,12 @@ a{color:var(--acc2)}
     <input type="range" id="d" min="60" max="132" step="6" value="96">
     <label for="h">Ceiling height <span id="hv"></span></label>
     <input type="range" id="h" min="84" max="120" step="6" value="96">
-    <p class="note">Set to your 6 × 8 closet: the back wall is 6 ft wide, the side walls are 8 ft deep, and the ceiling is 8 ft. Planning sizes: bookshelves 16½ in wide × 18 in deep, with a closed panel below 32 in (behind the side drawers), shelves about 13 in apart above that, and no top shelf, so the top opening is about 26 in tall for bigger items. The mirror slot is 3 in wide; the brisafe mirror is 47 in tall × 12 in wide and stores edge-on (its thickness and rail size aren't listed, so confirm when it arrives). The mirror is centered on the back wall, with an 18 in hanging space on each side of it. Each holds a narrow pull-down rod (18–48 in type, about 12⅜ in deep) that pulls down to her reach. Each side runs 6 ft 6 in, from the door to the back-wall units, in two 39 in sections. All cabinets, drawers, shelves and bookshelves are 18 in deep (inside the 15–20 in limit); hangers may stick out about an inch. The side hang bars sit 9 in off the wall, just under the cabinets, on brackets screwed into the side wall, so there are no tall panels to block the bookshelves. With 18 in deep sides, the walkway between them is 36 in. Above the drawers the back ends of the sides are open; the corner bookshelves sit behind the side clothes and are for books that aren't needed often. The upper cabinets on the sides are 16 in tall, so the side hang bars sit at about 77 in (6 ft 5 in) off the floor. Cabinet and drawer sizes are standard closet sizes, not measured.</p>
+    <p class="note">Set to your 6 × 8 closet: the back wall is 6 ft wide, the side walls are 8 ft deep, and the ceiling is 8 ft. Planning sizes: bookshelves 14 in wide (lined up with the side cabinets) × 18 in deep, with a closed panel below 32 in (behind the side drawers), shelves about 13 in apart above that, and no top shelf, so the top opening is about 26 in tall for bigger items. The mirror slot is 3 in wide; the brisafe mirror is 47 in tall × 12 in wide and stores edge-on (its thickness and rail size aren't listed, so confirm when it arrives). The mirror is centered on the back wall, with a 20½ in hanging space on each side of it. Each holds a narrow pull-down rod (18–48 in type, about 12⅜ in deep) that pulls down to her reach. Each side runs 6 ft 6 in, from the door to the back-wall units, in two 39 in sections. All cabinets, drawers, shelves and bookshelves are 18 in deep (inside the 15–20 in limit); hangers may stick out about an inch. The side hang bars sit 9 in off the wall, just under the cabinets, on brackets screwed into the side wall, so there are no tall panels to block the bookshelves. With 18 in deep sides, the walkway between them is 36 in. Above the drawers the back ends of the sides are open; the corner bookshelves sit behind the side clothes and are for books that aren't needed often. The upper cabinets on the sides are 16 in tall, so the side hang bars sit at about 77 in (6 ft 5 in) off the floor. Cabinet and drawer sizes are standard closet sizes, not measured.</p>
   </section>
   <section class="card">
     <h2>Products shown</h2>
     <ul>
-      <li>Pull-down closet rods for the back wall: 2 narrow ones that fit an 18 in opening (for example Rev-A-Shelf's 18–48 in rod). Her 26–35 in 2-pack is too wide and can go back</li>
+      <li>Pull-down closet rods for the back wall: 2 narrow ones that fit a 20½ in opening (for example Rev-A-Shelf's 18–48 in rod). Her 26–35 in 2-pack is too wide and can go back</li>
       <li>Hang bars: about 36 in × 2 (left side), 74 in × 1 (right side); side bars on wall brackets about every 32 in</li>
       <li>Sliding pull-out closet mirror, 47 × 12 in, stored edge-on (back wall center)</li>
     </ul>
@@ -366,7 +366,7 @@ function pullDown(g,x0,w,nm){
 }
 
 function backWall(){
-  const g=new THREE.Group(),{W,H}=dims,MB=3,TW=Math.max(12,Math.min(16.5,(W-MB-36)/2));
+  const g=new THREE.Group(),{W,H}=dims,MB=3,TW=Math.max(12,Math.min(14,(W-MB-36)/2)); // bookshelf no wider than the side cabinets (14 in)
   tower(g,0,TW,'left');tower(g,W-TW,TW,'right');
   const bw=(W-2*TW-MB)/2;
   const bays=[[TW,bw,'left'],[TW+bw+MB,bw,'right']];
