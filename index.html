@@ -128,7 +128,7 @@ a{color:var(--acc2)}
     <input type="range" id="d" min="60" max="132" step="6" value="96">
     <label for="h">Ceiling height <span id="hv"></span></label>
     <input type="range" id="h" min="84" max="120" step="6" value="96">
-    <p class="note">Set to your 6 × 8 closet: the back wall is 6 ft wide, the side walls are 8 ft deep, and the ceiling is 8 ft. Planning sizes: bookshelves 18 in wide × 18 in deep, floor to ceiling, shelves about 12 in apart. The mirror slot is 3 in wide; the brisafe mirror is 47 in tall × 12 in wide and stores edge-on (its thickness and rail size aren't listed, so confirm when it arrives). The mirror is centered on the back wall, with a 16½ in hanging space and a short fixed hang bar on each side of it. Each side runs 6 ft 6 in, from the door to the back-wall units, in two 39 in sections. All cabinets, drawers, shelves and bookshelves are 18 in deep (inside the 15–20 in limit); hangers may stick out about an inch. The side hang bars sit 9 in off the wall, just under the cabinets, on brackets screwed into the side wall, so there are no tall panels to block the bookshelves. With 18 in deep sides, the walkway between them is 36 in. Above the drawers the back ends of the sides are open; the corner bookshelves sit behind the side clothes and are for books that aren't needed often. Cabinet and drawer sizes are standard closet sizes, not measured.</p>
+    <p class="note">Set to your 6 × 8 closet: the back wall is 6 ft wide, the side walls are 8 ft deep, and the ceiling is 8 ft. Planning sizes: bookshelves 18 in wide × 18 in deep, floor to ceiling, shelves about 12 in apart. The mirror slot is 3 in wide; the brisafe mirror is 47 in tall × 12 in wide and stores edge-on (its thickness and rail size aren't listed, so confirm when it arrives). The mirror is centered on the back wall, with a 16½ in hanging space and a short fixed hang bar on each side of it. Each side runs 6 ft 6 in, from the door to the back-wall units, in two 39 in sections. All cabinets, drawers, shelves and bookshelves are 18 in deep (inside the 15–20 in limit); hangers may stick out about an inch. The side hang bars sit 9 in off the wall, just under the cabinets, on brackets screwed into the side wall, so there are no tall panels to block the bookshelves. With 18 in deep sides, the walkway between them is 36 in. Above the drawers the back ends of the sides are open; the corner bookshelves sit behind the side clothes and are for books that aren't needed often. The upper cabinets on the sides are 16 in tall, so all the hang bars sit at about 77 in (6 ft 5 in) off the floor. Cabinet and drawer sizes are standard closet sizes, not measured.</p>
   </section>
   <section class="card">
     <h2>Products shown</h2>
@@ -221,7 +221,7 @@ function clothes(g,x0,x1,y,z,seed){
 }
 
 function sideUnit(L,left){
-  const g=new THREE.Group(),H=dims.H,DP=UD,CD=14,BT=32,CB=H-24,n=Math.max(1,Math.round(L/36)),sw=L/n,side=left?'Left side':'Right side';
+  const g=new THREE.Group(),H=dims.H,DP=UD,CD=14,BT=32,CB=H-16,n=Math.max(1,Math.round(L/36)),sw=L/n,side=left?'Left side':'Right side';
   const doorEnd=left?0:n;
   AREA=side+' – frame';
   // only the door-end panel is full height; the back end stays open above the drawers
@@ -338,7 +338,7 @@ function backWall(){
     box(g,bw,3,12,x0,0,0,M.black);
     box(g,bw,H,0.5,x0,0,0,M.cab);
     for(let x=x0+3;x<x0+bw-8;x+=9) box(g,7,7,10,x,17,2,mat(['#d8cbb4','#b9c4cc','#e2d9cf'][Math.round(x)%3]));
-    AREA=`Back wall – ${nm} hang bar`;rodX(g,bw,x0,H-27,UD/2,0.6);clothes(g,x0+0.5,x0+bw-0.5,H-27,UD/2,Math.round(x0));label(g,'Hang bar',x0+bw/2,H-32,UD+2);
+    AREA=`Back wall – ${nm} hang bar`;rodX(g,bw,x0,H-19,UD/2,0.6);clothes(g,x0+0.5,x0+bw-0.5,H-19,UD/2,Math.round(x0));label(g,'Hang bar',x0+bw/2,H-24,UD+2);
     label(g,'Open shelving',x0+bw/2,24,18);
   }
   return g;
