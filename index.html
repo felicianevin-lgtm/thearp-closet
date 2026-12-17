@@ -102,20 +102,20 @@ a{color:var(--acc2)}
     <h3>Back wall</h3>
     <ul>
       <li>Floor-to-ceiling open bookshelves at both ends, with evenly spaced shelves all the way down</li>
-      <li>Two pull-down hanging rods up high, one each side</li>
+      <li>One pull-down hanging rod up high (33 in space, 26–35 in rod)</li>
       <li>Pull-out sliding mirror stored edge-on in a slim 3 in slot in the middle</li>
       <li>Open shelving underneath the hanging</li>
     </ul>
     <h3>Left side</h3>
     <ul>
       <li>Cabinets across the top</li>
-      <li>Two hang bars, one per section</li>
+      <li>Two pull-down rods (26–35 in), one per section, mounted to the side wall</li>
       <li>Drawers in each section: two skinny on top (socks, underwear), one deep on the bottom (jeans, sweaters)</li>
     </ul>
     <h3>Right side</h3>
     <ul>
       <li>Cabinets across the top</li>
-      <li>One long hang bar</li>
+      <li>Two pull-down rods (26–35 in), one per section, mounted to the side wall</li>
       <li>Left section: two deep drawers</li>
       <li>Right section: open shelves for baskets instead of drawers</li>
     </ul>
@@ -123,20 +123,19 @@ a{color:var(--acc2)}
   <section class="card">
     <h2>Room size</h2>
     <label for="w">Back wall width <span id="wv"></span></label>
-    <input type="range" id="w" min="72" max="156" step="6" value="96">
+    <input type="range" id="w" min="72" max="156" step="6" value="72">
     <label for="d">Side wall depth <span id="dv"></span></label>
-    <input type="range" id="d" min="60" max="132" step="6" value="72">
+    <input type="range" id="d" min="60" max="132" step="6" value="96">
     <label for="h">Ceiling height <span id="hv"></span></label>
     <input type="range" id="h" min="84" max="120" step="6" value="96">
-    <p class="note">Set to your 6 × 8 closet: the back wall is 8 ft wide and the side walls are 6 ft deep. The ceiling is assumed at 8 ft. The side units start 1 ft in front of the back-wall units, so the back corners and bookshelves stay open; each side is about 3 ft long with two 18 in sections. Cabinet and drawer sizes are standard closet sizes, not measured. Move the sliders and everything resizes.</p>
+    <p class="note">Set to your 6 × 8 closet: the back wall is 6 ft wide, the side walls are 8 ft deep, and the ceiling is 8 ft. Planning sizes: bookshelves 18 in wide × 24 in deep, floor to ceiling, shelves about 12 in apart. The mirror slot is 3 in wide; the brisafe mirror is 47 in tall × 12 in wide and stores edge-on (its thickness and rail size aren't listed, so confirm when it arrives). The back wall's hanging space is 33 in, with one 26–35 in pull-down rod. Each side runs 6 ft, from the door to the back-wall units, in two 36 in sections, each with a 26–35 in pull-down rod mounted to the side wall (set at about 34–35 in). The rods' arms swing about 27 in out and down and need units at least 14 in deep. The side units are 24 in deep, which leaves a 24 in walkway. Above the drawers the back ends of the sides are open, so the bookshelves are reached from there. Cabinet and drawer sizes are standard closet sizes, not measured.</p>
   </section>
   <section class="card">
     <h2>Products shown</h2>
     <ul>
-      <li>Pull-down closet rods, 2-pack, adjustable 26–35 in (back wall)</li>
+      <li>Pull-down closet rods, adjustable 26–35 in: 5 needed (1 back wall + 2 per side), so the 2-pack she has plus 3 more</li>
       <li>Sliding pull-out closet mirror, 47 × 12 in, stored edge-on (back wall center)</li>
     </ul>
-    <p class="note">At 8 ft wide, with 18 in bookshelves at each end and the mirror's 3 in slot, each back-wall hanging space is about 28½ in, inside the rods' 26–35 in range. The mirror is 47 in tall × 12 in wide and hangs edge-on from a slide track.</p>
   </section>
 </aside>
 </main>
@@ -188,7 +187,7 @@ const M={
 const CL=['#6d7f96','#c9b8a3','#2f3a4a','#8e4b4b','#e8e2d6','#4c6b5c','#b79a6e','#1f2328','#a7a9ad','#7a5a7d'];
 const GM=CL.map(c=>mat(c,{roughness:.9}));
 
-let sideL,sideR,root,anims=[],labels=[],dims={W:96,D:72,H:96},openE=0,openT=0,showLabels=true;
+let sideL,sideR,root,anims=[],labels=[],dims={W:72,D:96,H:96},openE=0,openT=0,showLabels=true;
 const T=0.75;let AREA='';
 
 function box(g,w,h,d,x,y,z,m){
@@ -220,26 +219,26 @@ function clothes(g,x0,x1,y,z,seed){
 }
 
 function sideUnit(L,left){
-  const g=new THREE.Group(),H=dims.H,DP=24,CD=14,BT=32,CB=H-24,n=2,sw=L/n,side=left?'Left side':'Right side';
+  const g=new THREE.Group(),H=dims.H,DP=24,CD=14,BT=32,CB=H-24,n=Math.max(1,Math.round(L/36)),sw=L/n,side=left?'Left side':'Right side';
+  const doorEnd=left?0:n;
   AREA=side+' – frame';
-  // end + section panels
+  // only the door-end panel is full height; the back end stays open above the drawers
   for(let i=0;i<=n;i++){
     const px=Math.min(Math.max(i*sw-T/2,0),L-T);
-    if(i===0||i===n||left) box(g,T,H,DP,px,0,0,M.cab);
+    if(i===doorEnd) box(g,T,H,DP,px,0,0,M.cab);
     else {box(g,T,BT,DP,px,0,0,M.cab);box(g,T,H-CB,CD,px,CB,0,M.cab);}
   }
-  box(g,L,T,DP,0,BT-T,0,M.cab);AREA=side+' – drawers';            // drawer bank top
-  box(g,L,3,DP-3,0,0,0,M.black);           // toe kick
-  AREA=side+' – cabinets';box(g,L,T,CD,0,CB,0,M.cab);              // cabinet bottom
-  box(g,L,T,CD,0,H-T,0,M.cab);             // cabinet top
-  AREA=side+' – wall panel';box(g,L,H,0.5,0,0,0,M.cab);              // back panel
+  box(g,L,T,DP,0,BT-T,0,M.cab);AREA=side+' – drawers';
+  box(g,L,3,DP-3,0,0,0,M.black);
+  AREA=side+' – cabinets';box(g,L,T,CD,0,CB,0,M.cab);
+  box(g,L,T,CD,0,H-T,0,M.cab);
+  AREA=side+' – wall panel';box(g,L,H,0.5,0,0,0,M.cab);
   const heights=left?[14,7.5,7.5]:[14.5,14.5];
   for(let s=0;s<n;s++){
     const x0=s*sw+(s?T/2:T),x1=(s+1)*sw-(s<n-1?T/2:T),w=x1-x0;
-    // drawers, or open shelves with baskets (right side, right bay)
     let y=3;
-    if(!left&&s===1){
-      AREA=`${side} – section 2 basket shelves`;
+    if(!left&&s===n-1&&n>1){
+      AREA=`${side} – section ${s+1} basket shelves`;
       for(const sy of[3,17.5]){
         box(g,w,T,DP,x0,sy-T,0,M.cab);
         for(let b=0;b<2;b++) box(g,w/2-1.6,10,15,x0+0.8+b*(w/2),sy,DP-17,M.basket);
@@ -259,19 +258,14 @@ function sideUnit(L,left){
       const hx=x0+k*dw+(k?2:dw-2.6);
       box(g,0.5,5,0.6,hx,CB+2,CD+T,M.chrome);
     }
-    if(left){AREA=`${side} – section ${s+1} hang bar`;rodX(g,w,x0,CB-3,12,0.6);clothes(g,x0,x1,CB-3,12,s*3+1);}
+    // pull-down rod, back-mounted to the side wall (26–35 in rod)
+    const rw=Math.min(35,w-0.6);
+    pullDown(g,x0+(w-rw)/2,rw,`${side} – section ${s+1} pull-down rod`);
+    const cx=x0+w/2;
+    if(left){label(g,'Skinny drawers',cx,BT-4,DP+5);label(g,'Deep drawer',cx,9,DP+5);}
+    else label(g,(s===n-1&&n>1)?'Shelves for baskets':'Deep drawers',cx,BT/2,DP+5);
   }
-  if(!left){AREA=side+' – long hang bar';rodX(g,L-2*T,T,CB-3,12,0.6);clothes(g,T,L-T,CB-3,12,5);}
-  // labels
   label(g,'Cabinets',L/2,CB+(H-CB)/2,CD+4);
-  if(left){
-    label(g,'Hang bar',sw/2,CB-8,20);label(g,'Hang bar',sw*1.5,CB-8,20);
-    label(g,'Skinny drawers',sw/2,BT-4,DP+5);label(g,'Deep drawer',sw/2,9,DP+5);
-    label(g,'Skinny drawers',sw*1.5,BT-4,DP+5);label(g,'Deep drawer',sw*1.5,9,DP+5);
-  }else{
-    label(g,'Long hang bar',L/2,CB-8,20);
-    label(g,'Deep drawers',sw/2,BT/2,DP+5);label(g,'Shelves for baskets',sw*1.5,BT/2,DP+5);
-  }
   return g;
 }
 
@@ -295,7 +289,7 @@ function tower(g,x,tw,nm){
 }
 
 function pullDown(g,x0,w,nm){
-  const H=dims.H,pz=4,py=H-28,len=22;AREA=`Back wall – ${nm} pull-down rod`;
+  const H=dims.H,pz=4,py=H-28,len=22;AREA=String(nm).includes('–')?nm:`Back wall – ${nm} pull-down rod`;
   const piv=new THREE.Group();piv.position.set(x0+w/2,py,pz);g.add(piv);
   // wall housings (black, like the product)
   box(g,2.5,14,4,x0+0.2,py-4,1,M.black);box(g,2.5,14,4,x0+w-2.7,py-4,1,M.black);
@@ -310,28 +304,27 @@ function pullDown(g,x0,w,nm){
 }
 
 function backWall(){
-  const g=new THREE.Group(),{W,H}=dims,MB=3,TW=Math.max(12,Math.min(18,(W-MB-54)/2));
+  const g=new THREE.Group(),{W,H}=dims,MB=3,TW=Math.max(12,Math.min(18,(W-MB-26)/2));
   tower(g,0,TW,'left');tower(g,W-TW,TW,'right');
-  const mx=W/2-MB/2,bw=(W-2*TW-MB)/2;
+  const free=W-2*TW-MB,two=free>=56;
+  const bays=two?[[TW,free/2,'left'],[TW+free/2+MB,free/2,'right']]:[[TW,free,'middle']];
+  const mx=two?TW+free/2:TW+free,mc=mx+MB/2;
   AREA='Back wall – mirror slot';
   box(g,T,H,24,mx,0,0,M.cab);box(g,T,H,24,mx+MB-T,0,0,M.cab);
   box(g,MB,H,0.5,mx,0,0,M.cab);
-  // mirror on slide
-  const mg=new THREE.Group();mg.position.set(W/2,30+47/2,12);g.add(mg);
+  const mg=new THREE.Group();mg.position.set(mc,30+47/2,12);g.add(mg);
   const fr=new THREE.Mesh(new THREE.BoxGeometry(1,48,12.5),M.silver);fr.castShadow=true;fr.userData.area='Back wall – pull-out mirror';mg.add(fr);
   for(const s of[-1,1]){const m=new THREE.Mesh(new THREE.BoxGeometry(0.1,46,11.5),M.mirror);m.position.x=s*0.52;m.userData.area='Back wall – pull-out mirror';mg.add(m);}
-  box(g,2,1,22,W/2-1,30+48,1,M.chrome); // track
-  anims.push(e=>{const a=Math.min(1,e*1.6),b=Math.max(0,e*1.6-0.6)/1;mg.position.z=12+a*18;mg.rotation.y=Math.min(1,b)*Math.PI/2;});
-  label(g,'Pull-out mirror',W/2,30+47/2,36);
-  // hanging bays
-  for(const x0 of[TW,mx+MB]){
-    AREA=`Back wall – ${x0===TW?'left':'right'} open shelving`;
-    // open shelving below
+  box(g,2,1,22,mc-1,30+48,1,M.chrome);
+  anims.push(e=>{const a=Math.min(1,e*1.6),b=Math.max(0,e*1.6-0.6);mg.position.z=12+a*18;mg.rotation.y=Math.min(1,b)*Math.PI/2;});
+  label(g,'Pull-out mirror',mc,30+47/2,36);
+  for(const [x0,bw,nm] of bays){
+    AREA=`Back wall – ${nm} open shelving`;
     for(const y of[3,17,32]) box(g,bw,T,14,x0,y-T,0,M.cab);
     box(g,bw,3,12,x0,0,0,M.black);
     box(g,bw,H,0.5,x0,0,0,M.cab);
     for(let x=x0+3;x<x0+bw-8;x+=9) box(g,7,7,10,x,17,2,mat(['#d8cbb4','#b9c4cc','#e2d9cf'][Math.round(x)%3]));
-    pullDown(g,x0,bw,x0===TW?'left':'right');
+    pullDown(g,x0+Math.max(0,(bw-35)/2),Math.min(35,bw),nm);
     label(g,'Open shelving',x0+bw/2,24,18);
   }
   return g;
@@ -347,7 +340,7 @@ function build(){
   wall(W,W/2,-0.5,0,'Back wall');wall(D+1,-0.5,D/2,Math.PI/2,'Left wall');wall(D+1,W+0.5,D/2,-Math.PI/2,'Right wall');
   root.add(backWall());
   AREA='Door wall';box(root,W,0.4,2,0,0,D-1,M.black); // door line
-  const GAP=12,L=Math.max(18,D-24-GAP);
+  const L=Math.max(18,D-24);
   const lg=sideL=sideUnit(L,true);lg.rotation.y=Math.PI/2;lg.position.set(0,0,D);root.add(lg);
   const rg=sideR=sideUnit(L,false);rg.rotation.y=-Math.PI/2;rg.position.set(W,0,D-L);root.add(rg);
   sun.position.set(W*0.75,H*2.2,D*1.8);sun.target.position.set(W/2,0,D/2);
